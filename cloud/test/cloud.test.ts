@@ -60,7 +60,7 @@ describe('Bevel Cloud', () => {
     await new Promise<void>((r) => provider.listen(0, '127.0.0.1', () => r()));
     base = `http://127.0.0.1:${(provider.address() as AddressInfo).port}`;
     db = new Db(join(dir, 'cloud.db'));
-    cfg = { host: '127.0.0.1', port: 0, dataDir: dir, keys: { brave: 'brave-secret', openai: 'openai-secret' }, budget: { search: 100, ai: 100 }, urls: { brave: base, openai: base }, signupOrigins: ['https://bevelcomputer.com'] };
+    cfg = { host: '127.0.0.1', port: 0, dataDir: dir, keys: { brave: 'brave-secret', openai: 'openai-secret' }, budget: { search: 100, ai: 100 }, urls: { brave: base, openai: base } };
     app = await createCloud(cfg, db);
     await app.listen({ host: '127.0.0.1', port: 0 });
     url = `http://127.0.0.1:${(app.server.address() as AddressInfo).port}`;
@@ -81,45 +81,6 @@ describe('Bevel Cloud', () => {
     await c.join();
     return { c, id: s.getMeta('cloudId') as string, s };
   };
-
-  test('the website keeps early-access sign-ups, readable only by its own pages', async () => {
-    const site = 'https://bevelcomputer.com';
-    const post = (body: unknown, origin = site) =>
-      fetch(`${url}/v1/signups`, { method: 'POST', headers: { 'content-type': 'application/json', origin }, body: JSON.stringify(body) });
-
-    const pre = await fetch(`${url}/v1/signups`, { method: 'OPTIONS', headers: { origin: site, 'access-control-request-method': 'POST', 'access-control-request-headers': 'content-type' } });
-    assert.equal(pre.status, 204);
-    assert.equal(pre.headers.get('access-control-allow-origin'), site);
-    const other = await fetch(`${url}/v1/signups`, { method: 'OPTIONS', headers: { origin: 'https://elsewhere.example', 'access-control-request-method': 'POST' } });
-    assert.equal(other.headers.get('access-control-allow-origin'), null);
-
-    let r = await post({ email: '  Ada@Example.COM ', name: 'Ada\u0007 L', country: 'Portugal' });
-    assert.equal(r.status, 200);
-    assert.equal(r.headers.get('access-control-allow-origin'), site);
-    // Again with the same email: still one row, the first date kept, the details updated.
-    assert.equal(db.signups()[0].name, 'Ada L');
-    const first = db.signups()[0].created;
-    r = await post({ email: 'ada@example.com', name: 'Ada Lovelace', country: '' });
-    assert.equal(r.status, 200);
-    assert.deepEqual(db.signups().map((x) => ({ ...x })), [{ email: 'ada@example.com', name: 'Ada Lovelace', country: '', created: first }]);
-
-    r = await post({ email: 'not-an-email' });
-    assert.equal(r.status, 400);
-    assert.equal(r.headers.get('access-control-allow-origin'), site);
-    assert.equal(((await r.json()) as { error: { message: string } }).error.message, 'Enter a valid email address.');
-
-    r = await post({ email: 'bot@example.com', company: 'Spam Inc' });
-    assert.equal(r.status, 200);
-    assert.equal(db.signups().length, 1);
-
-    assert.ok(db.deleteSignup('ADA@example.com'));
-    assert.equal(db.signups().length, 0);
-
-    // Limited per address: some of a dozen quick tries are refused.
-    const codes = [];
-    for (let i = 0; i < 12; i++) codes.push((await post({ email: `p${i}@example.com` })).status);
-    assert.ok(codes.includes(429));
-  });
 
   test('a claim lets one Bevel join, once', async () => {
     const claim = db.newClaim();

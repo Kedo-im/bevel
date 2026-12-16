@@ -15,8 +15,6 @@ const HELP = `Bevel Cloud admin
   npm run admin -- plan <device> included|plus [until YYYY-MM-DD]
   npm run admin -- revoke <device>
   npm run admin -- spend                        This month's cost against the budget
-  npm run admin -- signups [csv]                Early-access sign-ups from the website
-  npm run admin -- unsignup <email>             Delete one sign-up (when someone asks)
 `;
 
 /** Reads a line without showing it, so a key never lands on screen or in shell history. */
@@ -107,15 +105,5 @@ else if (cmd === 'plan' && a && (b === 'included' || b === 'plus')) {
   else console.log(db.setPlan(a, b, until?.toISOString() ?? null) ? `${a} is on ${b}${c ? ` until ${c}` : ''}.` : 'No such device.');
 } else if (cmd === 'revoke' && a) console.log(db.revoke(a) ? `${a} can’t use the cloud any more.` : 'No such device.');
 else if (cmd === 'spend') for (const k of ['search', 'ai'] as const) console.log(`${k}: $${(db.spentMicros(k) / 1e6).toFixed(3)} of $${cfg.budget[k]}`);
-else if (cmd === 'signups') {
-  const rows = db.signups();
-  if (a === 'csv') {
-    const q = (v: string) => `"${v.replace(/"/g, '""')}"`;
-    console.log(['created,email,name,country', ...rows.map((r) => [r.created, r.email, r.name, r.country].map(q).join(','))].join('\n'));
-  } else {
-    console.table(rows);
-    console.log(`${rows.length} sign-up${rows.length === 1 ? '' : 's'}.`);
-  }
-} else if (cmd === 'unsignup' && a) console.log(db.deleteSignup(a) ? `${a} was deleted.` : 'No sign-up with that email.');
 else console.log(HELP);
 db.close();

@@ -14,8 +14,6 @@ A regular owner shouldn't need an API key. The provider keys can't ship inside a
 4. **Off is fine.** Without the cloud, Bevel keeps its library, its own model and Wikipedia.
 5. **The founder's bill is capped.** Every request reserves its estimated cost against a monthly budget before anything is bought.
 
-The one place the cloud keeps what people typed is **early access**: the website's form (the `Kedo-im/bevelcomputer.com` repo) sends an email, and optionally a name and country, to `POST /v1/signups`. They sit in their own table, never linked to a device, readable with `npm run admin -- signups` (add `csv` to export) and deleted on request with `npm run admin -- unsignup <email>`. Only the pages in `SIGNUP_ORIGINS` (default: bevelcomputer.com, www, and a local preview on port 8080) can read the answers in a browser; a hidden field catches simple bots; five tries a minute per address.
-
 ## Parts
 
 | Part | Now | Later |
@@ -47,7 +45,6 @@ Placeholders in `cloud/src/plans.ts`. At Brave's $5 per 1,000, 50 searches cost 
 | `POST /v1/search` | Yes | `{ query, count }` → results. 402 `quota` when used up |
 | `POST /v1/ask` | Yes | `{ question, tier, context?, task?, draft? }` → an answer with pages. Plus only |
 | `POST /v1/needs` | Yes | `{ question }` → what the model needs to know. Plus only; not an AI answer, at most 3 for each |
-| `POST /v1/signups` | No | From the website: `{ email, name?, country? }` → `{ ok }`. The same answer for a new or known email |
 | `POST /v1/billing/checkout` | Yes | Stripe's payment page. 501 until Stripe is set up |
 | `POST /v1/billing/portal` | Yes | Stripe's page to change the card or cancel |
 
@@ -66,7 +63,6 @@ A signed request carries `x-bevel-device`, `x-bevel-time`, `x-bevel-nonce` and `
 
 - **Terms:** confirm in writing that Brave, OpenAI and Anthropic allow serving customers this way, and what Brave allows for storing results.
 - **Privacy:** a policy that says words pass through and aren't kept, what each provider keeps, and a data-processing agreement with each. Anonymous tokens, so the cloud can count searches without knowing which Bevel asked.
-- **Early access:** the website posts to `https://cloud.bevelcomputer.com` (the form's `data-cloud`), which doesn't exist until the cloud is online, so sign-ups from the live site fail until then. Behind a proxy, set Fastify's `trustProxy`, or the per-address limit counts the proxy. Say in the privacy policy what the form keeps and how to have it deleted.
 - **Hosting:** a domain, HTTPS (a Bevel refuses plain HTTP except to its own computer), backups of `cloud.db`, monitoring without words, and several servers (the nonce memory moves to the database).
 - **Payments:** a provider, prices, tax, refunds, and Apple and Google's rules for subscriptions.
 - **A security review.**

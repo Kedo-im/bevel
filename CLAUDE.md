@@ -10,7 +10,7 @@ This repo holds both halves:
 - **`app/`: the Bevel app** (Expo SDK 58, React Native 0.88, Expo Router). It pairs with a Bevel, shows the device and its pack, streams answers with sources, and installs updates.
 - **`shared/protocol.ts`:** the contract between them. Read `docs/PROTOCOL.md`.
 - **`cloud/`: Bevel Cloud**, the backend for web search, AI answers, plans and (later) billing, so owners need no API keys. Runs on the founder's Mac on port 7400 for now. Stores counts, never words; no request logging. Read `docs/CLOUD.md`. `shared/cloud.ts` holds its types; Core's side is `core/src/delegate/cloud.ts`.
-- **The website** (bevelcomputer.com) is a separate repo, `Kedo-im/bevelcomputer.com`, at `~/Documents/bevel Website`: static HTML/CSS/JS on GitHub Pages. Its early-access form posts to Bevel Cloud's `/v1/signups`. Its Bevel App mockups (light theme, phone and desktop) are the reference for the app's light mode and the desktop app.
+- **The website** (bevelcomputer.com) is a separate repo, `Kedo-im/bevelcomputer.com`, at `~/Documents/bevel Website`: static HTML/CSS/JS on GitHub Pages. Its early-access waitlist goes to Firestore (Firebase project `kedo-f2b75`, collection `waitlist`), not to Bevel Cloud. Its Bevel App mockups (light theme, phone and desktop) are the reference for the app's light mode and the desktop app.
 - **`shared/secure.ts`:** the encrypted link (PAKE pairing, sealed requests and stream frames), one implementation used by both, with `@noble` crypto in `shared/node_modules`. Read `docs/SECURITY.md`.
 
 The founder builds and tests on a laptop with a local model (Ollama or LM Studio). The hardware goes straight to a manufacturer (ODM) later, with no Raspberry Pi stage.
@@ -37,7 +37,7 @@ npm run typecheck
 # Cloud
 cd cloud
 npm start           # http://127.0.0.1:7400
-npm test            # 16 tests, with a real Core using it (needs core's and shared's node_modules)
+npm test            # 15 tests, with a real Core using it (needs core's and shared's node_modules)
 npm run admin       # keys, stripe (test mode only), claims, devices, plans, spend
 
 # App
