@@ -1,0 +1,9 @@
+{
+  "provider": "ollama",
+  "chatModel": "gemma3:4b",
+  "embedModel": "nomic-embed-text",
+  "deviceName": "Bevel Test",
+  "updateSource": "../sample-updates",
+  "topK": 5,
+  "historyTurns": 4
+}

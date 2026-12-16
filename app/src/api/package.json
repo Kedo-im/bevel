@@ -1,0 +1,4 @@
+{
+  "//": "Marks these files as ES modules so Bevel Core's tests can run them under Node. The app bundler ignores this.",
+  "type": "module"
+}

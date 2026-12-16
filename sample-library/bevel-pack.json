@@ -1,0 +1,9 @@
+{
+  "id": "sample-library",
+  "name": "Jordan's library (sample)",
+  "business": "Jordan Ellis",
+  "kind": "personal",
+  "version": "1.0.0",
+  "description": "A made-up personal library for testing: a founder's idea notes, meetings, research, decisions, health and finances. Everything here is fictional.",
+  "instructions": "Jordan is a solo founder. Be direct and practical. When a question touches health, money or legal matters, say what the notes say and suggest checking with a professional before deciding."
+}

@@ -1,0 +1,67 @@
+{
+  "expo": {
+    "name": "Bevel",
+    "slug": "bevel",
+    "version": "0.1.0",
+    "scheme": "bevel",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#111214",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.bevel.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Bevel uses the camera to scan the pairing code shown by your Bevel.",
+        "NSLocalNetworkUsageDescription": "Bevel connects to your Bevel device on your local network.",
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        }
+      }
+    },
+    "android": {
+      "package": "com.bevel.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#141518",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "android.permission.CAMERA"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-font",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Bevel uses the camera to scan the pairing code shown by your Bevel.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ],
+      "expo-sharing",
+      "expo-web-browser"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

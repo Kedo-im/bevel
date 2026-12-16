@@ -1,0 +1,8 @@
+{
+  "id": "demo-supply",
+  "name": "Demo Supply Co. (sample)",
+  "business": "Demo Supply Co.",
+  "version": "1.1.0",
+  "description": "Adds the holiday returns policy.",
+  "instructions": "Staff use you at the counter, at their desk and on job sites. When a customer-facing answer is needed, give the exact policy wording. Discounts above 10% need the store manager's approval."
+}

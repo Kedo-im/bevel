@@ -1,0 +1,23 @@
+{
+  "name": "bevel-cloud",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bevel Cloud: search, AI, plans and billing for Bevels. See docs/CLOUD.md.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/main.ts",
+    "admin": "node --disable-warning=ExperimentalWarning src/admin.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --disable-warning=ExperimentalWarning --test --test-reporter=spec \"test/**/*.test.ts\""
+  },
+  "dependencies": {
+    "fastify": "5.12.8"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "typescript": "5.9.3"
+  }
+}

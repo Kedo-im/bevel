@@ -1,0 +1,11 @@
+{
+  "name": "bevel-shared",
+  "private": true,
+  "type": "module",
+  "description": "Types shared by Bevel Core and the Bevel app.",
+  "dependencies": {
+    "@noble/ciphers": "2.4.0",
+    "@noble/curves": "2.4.0",
+    "@noble/hashes": "2.4.0"
+  }
+}
