@@ -56,6 +56,42 @@ export interface PackInfo {
   searchMode: 'vector' | 'keyword';
 }
 
+// ---- My Data (docs/MYDATA.md): every source is in one category, and its category's
+// privacy level decides what may leave the Bevel.
+
+export type DataCategory = 'memory' | 'knowledge' | 'identity' | 'work' | 'money' | 'health' | 'travel' | 'media' | 'passwords';
+
+/**
+ * What may leave the Bevel. The Bevel's own model may use every level but `secret`.
+ * - normal: by the rules in DELEGATION.md (only what a request needs, names hidden).
+ * - personal: only what a request needs, and the answer says what was shared.
+ * - sensitive: never without the owner's tap for that request; hidden on screen until tapped.
+ * - secret: never in an answer, a search or a request. Passwords: Bevel signs in with them itself.
+ */
+export type PrivacyLevel = 'normal' | 'personal' | 'sensitive' | 'secret';
+
+export interface CategoryInfo {
+  id: DataCategory;
+  name: string;
+  privacy: PrivacyLevel;
+}
+
+/** The fixed categories, in the order the app shows them. Mirrored in the app. */
+export const DATA_CATEGORIES: readonly CategoryInfo[] = [
+  { id: 'memory', name: 'Memory', privacy: 'personal' },
+  { id: 'knowledge', name: 'Knowledge', privacy: 'normal' },
+  { id: 'identity', name: 'Identity', privacy: 'sensitive' },
+  { id: 'work', name: 'Work & Study', privacy: 'normal' },
+  { id: 'money', name: 'Money', privacy: 'sensitive' },
+  { id: 'health', name: 'Health', privacy: 'sensitive' },
+  { id: 'travel', name: 'Travel & Vehicles', privacy: 'personal' },
+  { id: 'media', name: 'Media', privacy: 'personal' },
+  { id: 'passwords', name: 'Passwords', privacy: 'secret' },
+];
+
+/** Where a source goes when no category is given (older apps, packs, learned topics). */
+export const DEFAULT_CATEGORY: DataCategory = 'knowledge';
+
 // ---- knowledge library (docs/LIBRARY.md)
 
 export interface LibraryInfo {
@@ -76,6 +112,7 @@ export interface LibrarySource {
   origin: string;
   /** "own" is the owner's own notes and files; "pack" is an installed knowledge pack. */
   collection: { id: string; name: string; kind: 'own' | 'pack' | 'topic' };
+  category: DataCategory;
   chars: number;
   excerpts: number;
   addedAt: string;
@@ -88,6 +125,13 @@ export interface LibrarySource {
 export interface LibraryList {
   sources: LibrarySource[];
   totals: LibraryInfo;
+  /** Every category, in order, with how many sources it holds. */
+  categories: { id: DataCategory; sources: number }[];
+}
+
+/** PATCH /v1/library/sources/:id: moves a source to another category. */
+export interface SourceChange {
+  category: DataCategory;
 }
 
 /** GET /v1/library/sources/:id */
@@ -103,6 +147,8 @@ export interface NoteInput {
   text: string;
   /** "chat" when it was saved from a conversation ("Add to library"). Default "note". */
   kind?: 'note' | 'chat';
+  /** Where a new note goes. Default Knowledge. Ignored when editing (use PATCH to move it). */
+  category?: DataCategory;
 }
 
 /**
@@ -126,6 +172,8 @@ export interface NoteDraft {
 export interface FileUpload {
   name: string;
   data: string;
+  /** Default Knowledge. */
+  category?: DataCategory;
 }
 
 export interface LibraryAddResult {

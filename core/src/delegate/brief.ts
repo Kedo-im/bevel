@@ -1,6 +1,8 @@
 import type { HiddenName } from '../../../shared/protocol.ts';
 import { unsendable } from './context.ts';
 import { EVERYDAY } from './words.ts';
+import type { DataCategory } from '../../../shared/protocol.ts';
+import { privacyOf } from '../knowledge/categories.ts';
 
 /**
  * Bevel stands between its owner and an advanced model. The model says what it needs to know;
@@ -61,11 +63,17 @@ export function firstPerson(question: string): string {
 /** The need that says what the request is about, which the others depend on. */
 export const asksWhat = (need: string): boolean => /^what (are|is|were|do|does|will) (you|your|it|this|the)\b.{0,30}?\b(launch\w*|sell\w*|products?|company|business|startup|services?|project|offer\w*|build\w*|mak(e|ing)|working on|about|topic|subject|idea|pitch\w*|do)\b/i.test(need) && !/\b(stage|price|pric\w*|budget|goal|deadline|status|cost|date|target|audience|value|margin|plan|timeline|current\w*)\b/i.test(need);
 
-/** A passage as written, without lines that mustn't leave; the private ones apart. A private note's passages all are. */
-export function passage(chunk: { title: string; heading: string | null; text: string }): { text: string; secret: string } {
+/**
+ * A passage as written, without lines that mustn't leave; the private ones apart. Every passage
+ * from a sensitive category (Identity, Money, Health) is private; so is a note whose title
+ * says it's private, for notes not yet sorted out of Knowledge. Secret ones (passwords) give nothing.
+ */
+export function passage(chunk: { title: string; heading: string | null; text: string; category?: DataCategory }): { text: string; secret: string } {
   const keep: string[] = [];
   const secret: string[] = [];
-  const all = PRIVATE_NOTE.test(`${chunk.title} ${chunk.heading ?? ''}`);
+  const level = privacyOf(chunk.category);
+  if (level === 'secret') return { text: '', secret: '' };
+  const all = level === 'sensitive' || PRIVATE_NOTE.test(`${chunk.title} ${chunk.heading ?? ''}`);
   // Text from a PDF is broken into short lines mid-sentence: joined, it reads as written.
   const lines = chunk.text.split('\n');
   const wrapped = lines.length > 4 && lines.filter((l) => l.trim().length < 60 && !/[.!?:]$/.test(l.trim())).length > lines.length / 2;

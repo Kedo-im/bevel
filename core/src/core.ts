@@ -44,6 +44,8 @@ import {
   type LibraryInfo,
   type LibraryList,
   type LibrarySource,
+  type DataCategory,
+  type SourceChange,
   type LibrarySourceDetail,
   type NoteDraft,
   type NoteDraftRequest,
@@ -67,6 +69,8 @@ import {
   NOTE_MAX_CHARS,
   UPLOAD_MAX_BYTES,
 } from '../../shared/protocol.ts';
+import { DATA_CATEGORIES, DEFAULT_CATEGORY } from '../../shared/protocol.ts';
+import { canHold, isCategory } from './knowledge/categories.ts';
 import { PERSONAL_DEFAULT, answerQuestion, snippet, type Turn } from './assistant.ts';
 import type { CoreConfig } from './config.ts';
 import { chunkDoc, type Chunk } from './knowledge/chunk.ts';
@@ -307,7 +311,12 @@ export class BevelCore {
   }
 
   listLibrary(): LibraryList {
-    return { sources: this.library.listSources().map(toLibrarySource), totals: this.libraryInfo() };
+    const counts = this.library.categoryCounts();
+    return {
+      sources: this.library.listSources().map(toLibrarySource),
+      totals: this.libraryInfo(),
+      categories: DATA_CATEGORIES.map((c) => ({ id: c.id, sources: counts.get(c.id) ?? 0 })),
+    };
   }
 
   librarySource(id: string): LibrarySourceDetail {
@@ -317,10 +326,11 @@ export class BevelCore {
 
   async addNote(input: Partial<NoteInput>): Promise<LibraryAddResult> {
     const { title, text } = checkNote(input);
+    const category = checkCategory(input.category);
     const kind = input.kind === 'chat' ? 'chat' : 'note';
     const origin = kind === 'chat' ? 'Saved from a chat' : 'Note';
     const { chunks, vectors, warning } = await this.prepare({ file: origin, title, kind: 'markdown', text });
-    const id = this.library.addSource({ kind, origin, title, docKind: 'markdown', chars: text.length, body: text, filePath: null }, chunks, vectors, this.embedModelFor(vectors));
+    const id = this.library.addSource({ kind, origin, title, docKind: 'markdown', chars: text.length, body: text, filePath: null, category }, chunks, vectors, this.embedModelFor(vectors));
     return { source: toLibrarySource(this.sourceRow(String(id))), warning };
   }
 
@@ -337,6 +347,7 @@ export class BevelCore {
   async addFile(input: Partial<FileUpload>): Promise<LibraryAddResult> {
     const name = basename(String(input.name ?? '').trim()).replace(/[\u0000-\u001f/\\]/g, '_').slice(0, 120);
     if (!name) throw new CoreError('bad_request', 'The file needs a name.');
+    const category = checkCategory(input.category);
     const ext = (name.match(/\.[^.]+$/)?.[0] ?? '').toLowerCase();
     if (!SUPPORTED_EXTENSIONS.includes(ext)) {
       throw new CoreError('bad_request', `Bevel can read ${SUPPORTED_EXTENSIONS.join(', ')} files. “${name}” isn’t one of them.`);
@@ -363,7 +374,7 @@ export class BevelCore {
       const { chunks, vectors, warning } = await this.prepare(doc);
       const path = this.dataKey ? sealFile(join(dir, name), bytes, this.dataKey, this.cfg.dataDir) : readPath;
       const id = library.addSource(
-        { kind: 'file', origin: name, title: doc.title, docKind: doc.kind, chars: doc.text.length, body: null, filePath: path },
+        { kind: 'file', origin: name, title: doc.title, docKind: doc.kind, chars: doc.text.length, body: null, filePath: path, category },
         chunks,
         vectors,
         this.embedModelFor(vectors),
@@ -1155,6 +1166,14 @@ export class BevelCore {
     return { collection: { id: collection.id, name: collection.name }, pages: keep.length, report };
   }
 
+  /** Moves a source to another My Data category (docs/MYDATA.md). */
+  changeSource(id: string, input: Partial<SourceChange>): LibrarySource {
+    const row = this.sourceRow(id);
+    if (input.category === undefined) throw new CoreError('bad_request', 'Say which category to move it to.');
+    this.library.setCategory(row.id, checkCategory(input.category));
+    return toLibrarySource(this.sourceRow(id));
+  }
+
   removeSource(id: string): void {
     const row = this.library.removeSource(this.sourceRow(id).id);
     if (row?.filePath) rmSync(join(row.filePath, '..'), { recursive: true, force: true });
@@ -1458,6 +1477,8 @@ export class BevelCore {
   private useSealed(key: Uint8Array): void {
     const sealed = this.sealed as SealedLibrary;
     const lib = new Library(sealed.db, this.provider.embedModel);
+    // A column added on opening isn't in the log, so the snapshot must hold it first.
+    if (lib.migrated) sealed.compact();
     lib.onWrite = () => sealed.commit();
     this.lib = lib;
     this.dataKey = key;
@@ -1809,6 +1830,14 @@ function* walkFiles(dir: string): Generator<string> {
   }
 }
 
+/** A category the owner can put a note or file in. Missing means Knowledge. */
+function checkCategory(v: unknown): DataCategory {
+  if (v === undefined || v === null) return DEFAULT_CATEGORY;
+  if (!isCategory(v)) throw new CoreError('bad_request', 'That isn’t one of My Data’s categories.');
+  if (!canHold(v)) throw new CoreError('bad_request', 'Passwords are kept by the password manager, which isn’t built yet. Nothing was saved.');
+  return v;
+}
+
 function toLibrarySource(r: SourceRow): LibrarySource {
   return {
     id: String(r.id),
@@ -1816,6 +1845,7 @@ function toLibrarySource(r: SourceRow): LibrarySource {
     title: r.title,
     origin: r.origin,
     collection: { id: r.collectionId, name: r.collectionName, kind: r.collectionKind },
+    category: r.category,
     chars: r.chars,
     excerpts: r.excerpts,
     addedAt: r.addedAt,

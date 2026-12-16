@@ -1,4 +1,6 @@
 import { DatabaseSync, type StatementSync } from 'node:sqlite';
+import { DEFAULT_CATEGORY, type DataCategory } from '../../../shared/protocol.ts';
+import { SECRET_CATEGORIES } from './categories.ts';
 import type { Chunk } from './chunk.ts';
 import type { DocKind } from './reader.ts';
 import type { Hit, SearchIndex } from './search.ts';
@@ -49,12 +51,13 @@ export interface SourceRow {
   body: string | null;
   /** The original file on the device, for uploaded files. */
   filePath: string | null;
+  category: DataCategory;
 }
 
 const SOURCE_SELECT = `
   SELECT s.id, s.kind, s.origin, s.title, s.doc_kind AS docKind, s.chars, s.added_at AS addedAt, s.updated_at AS updatedAt,
          s.collection_id AS collectionId, c.name AS collectionName, c.kind AS collectionKind,
-         (SELECT COUNT(*) FROM chunks k WHERE k.source_id = s.id) AS excerpts, s.body, s.file_path AS filePath
+         (SELECT COUNT(*) FROM chunks k WHERE k.source_id = s.id) AS excerpts, s.body, s.file_path AS filePath, s.category
   FROM sources s JOIN collections c ON c.id = s.collection_id`;
 
 const SCHEMA_VERSION = 1;
@@ -81,6 +84,13 @@ export class Library implements SearchIndex {
   onWrite: (() => void) | null = null;
 
   /**
+   * True when opening added a column. An encrypted library must then save a new snapshot
+   * before its next change: the log doesn't record new columns, so an old snapshot plus
+   * changes made with the column couldn't be replayed.
+   */
+  readonly migrated: boolean;
+
+  /**
    * Opens a library file, or a database already open (an encrypted library is decrypted
    * into memory and handed over this way, see sealed.ts).
    */
@@ -98,7 +108,8 @@ export class Library implements SearchIndex {
       CREATE TABLE IF NOT EXISTS sources (
         id INTEGER PRIMARY KEY, collection_id TEXT NOT NULL REFERENCES collections(id) ON DELETE CASCADE,
         kind TEXT NOT NULL, origin TEXT NOT NULL, title TEXT NOT NULL, doc_kind TEXT NOT NULL,
-        chars INTEGER NOT NULL, added_at TEXT NOT NULL, updated_at TEXT NOT NULL
+        chars INTEGER NOT NULL, added_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+        body TEXT, file_path TEXT, category TEXT NOT NULL DEFAULT '${DEFAULT_CATEGORY}'
       );
       CREATE TABLE IF NOT EXISTS chunks (
         rowid INTEGER PRIMARY KEY, source_id INTEGER NOT NULL REFERENCES sources(id) ON DELETE CASCADE,
@@ -124,10 +135,13 @@ export class Library implements SearchIndex {
     const cols = (this.db.prepare('PRAGMA table_info(sources)').all() as { name: string }[]).map((c) => c.name);
     if (!cols.includes('body')) this.db.exec('ALTER TABLE sources ADD COLUMN body TEXT');
     if (!cols.includes('file_path')) this.db.exec('ALTER TABLE sources ADD COLUMN file_path TEXT');
+    // My Data (docs/MYDATA.md): everything there before starts in Knowledge.
+    if (!cols.includes('category')) this.db.exec(`ALTER TABLE sources ADD COLUMN category TEXT NOT NULL DEFAULT '${DEFAULT_CATEGORY}'`);
+    this.migrated = ['body', 'file_path', 'category'].some((c) => !cols.includes(c));
     this.db.prepare('INSERT OR IGNORE INTO meta (key, value) VALUES (?, ?)').run('schema', String(SCHEMA_VERSION));
     this.ftsQuery = this.db.prepare('SELECT rowid, -bm25(chunks_fts) AS score FROM chunks_fts WHERE chunks_fts MATCH ? ORDER BY score DESC LIMIT 200');
     this.chunkByRowid = this.db.prepare(
-      `SELECT c.rowid, c.title, c.heading, c.text, s.origin AS file, s.id AS sourceId, c.ord
+      `SELECT c.rowid, c.title, c.heading, c.text, s.origin AS file, s.id AS sourceId, c.ord, s.category
        FROM chunks c JOIN sources s ON s.id = c.source_id WHERE c.rowid = ?`,
     );
     this.loadVectors();
@@ -287,6 +301,19 @@ export class Library implements SearchIndex {
       .join('\n\n');
   }
 
+  /** How many sources each category holds. Categories with none are left out. */
+  categoryCounts(): Map<DataCategory, number> {
+    const rows = this.db.prepare('SELECT category, COUNT(*) AS n FROM sources GROUP BY category').all() as { category: DataCategory; n: number }[];
+    return new Map(rows.map((r) => [r.category, Number(r.n)]));
+  }
+
+  /** Moves a source to another category. Its excerpts and vectors stay as they are. */
+  setCategory(id: number, category: DataCategory): boolean {
+    const changed = Number(this.db.prepare('UPDATE sources SET category = ? WHERE id = ?').run(category, id).changes) === 1;
+    if (changed) this.onWrite?.();
+    return changed;
+  }
+
   totals(): { sources: number; excerpts: number } {
     const r = this.db.prepare('SELECT (SELECT COUNT(*) FROM sources) AS sources, (SELECT COUNT(*) FROM chunks) AS excerpts').get() as { sources: number; excerpts: number };
     return { sources: Number(r.sources), excerpts: Number(r.excerpts) };
@@ -297,7 +324,7 @@ export class Library implements SearchIndex {
    * in one transaction. Returns the new source's id.
    */
   addSource(
-    s: { kind: SourceKind; origin: string; title: string; docKind: DocKind; chars: number; body: string | null; filePath: string | null },
+    s: { kind: SourceKind; origin: string; title: string; docKind: DocKind; chars: number; body: string | null; filePath: string | null; category?: DataCategory },
     chunks: Chunk[],
     vectors: ArrayLike<number>[] | null,
     embedModel: string | null,
@@ -314,9 +341,9 @@ export class Library implements SearchIndex {
       id = Number(
         this.db
           .prepare(
-            'INSERT INTO sources (collection_id, kind, origin, title, doc_kind, chars, added_at, updated_at, body, file_path) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            'INSERT INTO sources (collection_id, kind, origin, title, doc_kind, chars, added_at, updated_at, body, file_path, category) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
           )
-          .run(collection.id, s.kind, s.origin, s.title, s.docKind, s.chars, at, at, s.body, s.filePath).lastInsertRowid,
+          .run(collection.id, s.kind, s.origin, s.title, s.docKind, s.chars, at, at, s.body, s.filePath, s.category ?? DEFAULT_CATEGORY).lastInsertRowid,
       );
       this.insertChunks(id, chunks, vectors, embedModel);
       this.db.exec('COMMIT');
@@ -416,17 +443,25 @@ export class Library implements SearchIndex {
       for (const rowid of keyword.keys()) scored.push({ rowid, score: kwNorm(rowid) });
     }
     scored.sort((a, b) => b.score - a.score);
-    return scored.slice(0, k).map(({ rowid, score, sim }) => {
-      const c = this.chunkByRowid.get(rowid) as { title: string; heading: string | null; text: string; file: string; sourceId: number; ord: number };
-      return { chunk: { id: `${c.sourceId}-${c.ord}`, file: c.file, title: c.title, heading: c.heading, text: c.text }, score, ...(sim === undefined ? {} : { similarity: sim }) };
-    });
+    const hits: Hit[] = [];
+    for (const { rowid, score, sim } of scored) {
+      if (hits.length >= k) break;
+      const c = this.chunkByRowid.get(rowid) as { title: string; heading: string | null; text: string; file: string; sourceId: number; ord: number; category: DataCategory };
+      // Passwords are never found, so they can't reach an answer or leave the Bevel.
+      if (SECRET_CATEGORIES.includes(c.category)) continue;
+      hits.push({ chunk: { id: `${c.sourceId}-${c.ord}`, file: c.file, title: c.title, heading: c.heading, text: c.text, category: c.category }, score, ...(sim === undefined ? {} : { similarity: sim }) });
+    }
+    return hits;
   }
 
   /** How many of the owner's sources mention each phrase, most first. Those with none are left out. */
   mentions(phrases: readonly string[]): { phrase: string; sources: number }[] {
-    const q = this.db.prepare('SELECT COUNT(DISTINCT c.source_id) AS n FROM chunks_fts f JOIN chunks c ON c.rowid = f.rowid WHERE chunks_fts MATCH ?');
+    const q = this.db.prepare(
+      `SELECT COUNT(DISTINCT c.source_id) AS n FROM chunks_fts f JOIN chunks c ON c.rowid = f.rowid JOIN sources s ON s.id = c.source_id
+       WHERE chunks_fts MATCH ? AND s.category NOT IN (${SECRET_CATEGORIES.map(() => '?').join(', ')})`,
+    );
     return phrases
-      .map((phrase) => ({ phrase, sources: Number((q.get(`"${phrase.replace(/"/g, '""')}"`) as { n: number }).n) }))
+      .map((phrase) => ({ phrase, sources: Number((q.get(`"${phrase.replace(/"/g, '""')}"`, ...SECRET_CATEGORIES) as { n: number }).n) }))
       .filter((m) => m.sources > 0)
       .sort((a, b) => b.sources - a.sources);
   }

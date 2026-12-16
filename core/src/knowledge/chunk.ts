@@ -1,3 +1,4 @@
+import type { DataCategory } from '../../../shared/protocol.ts';
 import type { SourceDoc } from './reader.ts';
 import { fnv1a } from './text.ts';
 
@@ -7,6 +8,8 @@ export interface Chunk {
   title: string;
   heading: string | null;
   text: string;
+  /** The source's My Data category, on excerpts found by a search. */
+  category?: DataCategory;
 }
 
 const MAX_CHARS = 900;

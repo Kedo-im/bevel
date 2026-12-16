@@ -1,6 +1,6 @@
 # My Data (design, for review)
 
-Status: proposal, 16 Dec 2026. The library becomes **My Data**: everything the owner keeps on their Bevel, in a fixed set of categories. It builds on the library as it is (`docs/LIBRARY.md`): one encrypted SQLite file, sources and excerpts, hybrid search, cited answers.
+Status: decided 16 Dec 2026 (the founder took the recommendations below and added a password manager). Step 1 is built. The library becomes **My Data**: everything the owner keeps on their Bevel, in a fixed set of categories. It builds on the library as it is (`docs/LIBRARY.md`): one encrypted SQLite file, sources and excerpts, hybrid search, cited answers.
 
 ## Why
 
@@ -24,14 +24,16 @@ A fixed list, shipped with the app and Core, so every Bevel has the same places 
 | **Health** | Conditions, allergies, medications, doctors, appointments, test results, insurance numbers. | Sensitive |
 | **Travel & Vehicles** | Car, registration, insurance, licences, loyalty numbers, trips, seat and meal preferences. | Personal |
 | **Media** | Photos, scans and recordings the owner keeps, such as scanned documents and meeting notes. | Personal |
+| **Passwords** | Logins for sites and apps, kept by the password manager (below). | Secret |
 
-Names to decide: "Person" or "Identity", "Financial" or "Money", "Body & Health" or "Health", "Mobility" or "Travel & Vehicles". Possible later: **Home & Family** (lease, utilities, children's school), **Contacts**, and **Passwords** (the website promises "passwords never leave Bevel"; that's a password manager, a product of its own).
+Possible later: **Home & Family** (lease, utilities, children's school) and **Contacts**.
 
 **Privacy levels:**
 
 - **Normal:** used in answers, and can go to outside AI (Advanced AI, web search) by the usual rules in `DELEGATION.md`: only what the request needs, names hidden.
 - **Personal:** used in answers on the Bevel. Sent outside only when the request needs it, and the answer says what was shared.
 - **Sensitive:** used in answers on the Bevel. **Never sent outside without the owner's tap for that request.** Values are hidden on screen until tapped (like a password field). Replaces the word list in `brief.ts`.
+- **Secret:** passwords. Never searched, never in an answer (not even to the Bevel's own model), never sent. Only the password manager uses them.
 
 Everything is used by the Bevel's own model, because that model is on the Bevel. The levels only decide what may leave.
 
@@ -91,9 +93,39 @@ Every way of adding asks for a category, with Bevel's suggestion already chosen:
 
 Steps 1 and 2 are about a week of work together and change nothing for the owner's existing data until they accept the suggestions.
 
-## Decisions needed
+## Decisions (16 Dec 2026)
 
-1. **The category names and list** (above), and whether "My Data" is the name.
-2. **Memory is approved facts, not the chat history.** Recommended, because it keeps conversations on the phone and keeps the owner in charge of what Bevel knows. The alternative, keeping whole chats on the Bevel as Memory, reverses the 29 Nov decision.
-3. **Sensitive values hidden on screen until tapped.** Recommended for Identity, Money and Health.
-4. **Passwords** as a category later, or a separate product.
+1. **My Data**, with the categories as listed: Memory, Knowledge, Identity, Work & Study, Money, Health, Travel & Vehicles, Media, Passwords.
+2. **Memory is approved facts, not the chat history.** Conversations stay on each device.
+3. **Sensitive values are hidden on screen until tapped** (Identity, Money, Health).
+4. **A password manager**, as the Passwords category (below).
+
+## Step 1, as built (16 Dec 2026)
+
+- `shared/protocol.ts`: `DataCategory`, `PrivacyLevel`, `DATA_CATEGORIES` (mirrored in `app/src/api/protocol.ts`), `DEFAULT_CATEGORY`. `LibrarySource.category`; `LibraryList.categories` with counts; `category` on `NoteInput` and `FileUpload`; `PATCH /v1/library/sources/:id` with `SourceChange` to move a source.
+- `core/src/knowledge/categories.ts`: `privacyOf`, `isCategory`, `canHold`. Core refuses `passwords` for notes, files and moves until the password manager exists.
+- `library.ts`: a `category` column (Knowledge for everything already there). Search skips secret categories, so a password can't reach an answer or leave; found excerpts carry their category.
+- `brief.ts`: a passage from a sensitive category is private as a whole; a secret one gives nothing. The word list stays as a backstop for notes not yet sorted out of Knowledge.
+- **The encrypted library and new columns:** its log doesn't record a new column, so an old snapshot plus changes made after the column could not be replayed, and those changes would be lost. When opening adds a column (`Library.migrated`), Core writes a new snapshot at once (`useSealed`). A test shows the loss without it.
+- Tests: `core/test/mydata.test.ts`.
+
+## The password manager
+
+The website promises "Passwords never leave Bevel. Leo signs you in without sending it." The aim: an AI agent or app that needs to sign in never gets the password; Bevel signs in, and passwords are changed regularly.
+
+**Kept apart.** Logins (site or app, username, password, one-time-code secret, notes) go in their own table in the encrypted library, never in excerpts or search, with the Secret level. Each use is recorded (who asked, for which site, when), which becomes the privacy record the website shows.
+
+**Using a password, three ways, safest first:**
+
+1. **Passkeys.** For sites that offer them, Bevel holds the passkey and signs in with it over USB-C or Bluetooth, like a security key (FIDO2/CTAP). There's no password to steal or send. Needs the USB-C and Bluetooth links (roadmap steps 3 and 4).
+2. **Fill on the owner's own devices.** The phone and desktop apps offer Bevel's logins to other apps (an AutoFill provider on iPhone, an Autofill service on Android, a browser extension on the desktop). Each fill asks the Bevel, which may ask the owner. The password goes only to that device, for that site. Needs a development build.
+3. **Bevel signs in for an agent.** An outside AI or app asks Bevel to sign in to a site. Bevel opens the site itself (a browser on the Bevel), signs in with the password and one-time code, and hands the agent only a session for that site, limited in time, never the password. Codes sent by text or app approval need the owner. This is the hardest part: sites change, and many block automated sign-in. Start with a few sites and measure.
+
+**Changing passwords regularly.**
+
+- Bevel makes long random passwords and notices reused, weak or old ones.
+- **Guided change first:** Bevel opens the site's change-password page (`/.well-known/change-password` where a site has it), makes the new password, and saves it only after the site accepts it. The old one is kept until the new one is confirmed, so the owner is never locked out.
+- **Automatic change** for sites where it works reliably, on a schedule the owner sets. There's no standard way to change a password on every site, so this will cover some sites, not all; passkeys make it unnecessary where they exist.
+- Checking for leaked passwords sends a part of a hash to a breach service (k-anonymity); it asks first.
+
+**Build order:** after Records (step 4). The table and the owner's own view first (add, reveal on tap, copy), then fill on the phone and desktop, then passkeys with the USB-C link, then signing in for agents.

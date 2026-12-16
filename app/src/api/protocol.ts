@@ -4,6 +4,10 @@
  * checks they match.
  */
 export type {
+  CategoryInfo,
+  DataCategory,
+  PrivacyLevel,
+  SourceChange,
   ClientStreamMessage,
   Conversation,
   ConversationSummary,
@@ -63,6 +67,7 @@ export type {
   VaultState,
   VaultStatus,
 } from '../../../shared/protocol.ts';
+import type { CategoryInfo, DataCategory } from '../../../shared/protocol.ts';
 
 export const API_VERSION = 2;
 export const DEFAULT_PORT = 7337;
@@ -72,3 +77,17 @@ export const OWNER_NOTE = 'A note from the owner';
 export const HISTORY_MAX_TURNS = 20;
 export const HISTORY_TURN_MAX_CHARS = 8000;
 export const UPLOAD_MAX_BYTES = 15 * 1024 * 1024;
+
+// My Data (docs/MYDATA.md): mirrors shared/protocol.ts.
+export const DATA_CATEGORIES: readonly CategoryInfo[] = [
+  { id: 'memory', name: 'Memory', privacy: 'personal' },
+  { id: 'knowledge', name: 'Knowledge', privacy: 'normal' },
+  { id: 'identity', name: 'Identity', privacy: 'sensitive' },
+  { id: 'work', name: 'Work & Study', privacy: 'normal' },
+  { id: 'money', name: 'Money', privacy: 'sensitive' },
+  { id: 'health', name: 'Health', privacy: 'sensitive' },
+  { id: 'travel', name: 'Travel & Vehicles', privacy: 'personal' },
+  { id: 'media', name: 'Media', privacy: 'personal' },
+  { id: 'passwords', name: 'Passwords', privacy: 'secret' },
+];
+export const DEFAULT_CATEGORY: DataCategory = 'knowledge';

@@ -40,8 +40,9 @@ All bodies are JSON. Errors are `{ "error": { "code", "message" } }` with the st
 | `POST /v1/unpair` | Yes | 204, and the caller's token stops working. Conversations are kept as above |
 | `GET /v1/updates` | Yes | `UpdateCheck`: `up-to-date`, `available` (with latest and notes) or `unavailable` (with detail) |
 | `POST /v1/updates/apply` | Yes | `UpdateApplyResult`. Errors: `update_failed` 409 or 500 |
-| `GET /v1/library` | Yes | `LibraryList`: every source (the owner's notes and files, then the pack's documents) and the totals |
+| `GET /v1/library` | Yes | `LibraryList`: every source (the owner's notes and files, then the pack's documents), the totals, and every My Data category with its count |
 | `GET /v1/library/sources/:id` | Yes | `LibrarySourceDetail`, with the full text |
+| `PATCH /v1/library/sources/:id` | Yes | `SourceChange` (`{ category }`) → `LibrarySource`. Moves a source to another category; `passwords` and unknown ids give `bad_request` |
 | `DELETE /v1/library/sources/:id` | Yes | 204. Removes the source, its excerpts and vectors, and an uploaded file's copy on the device |
 | `POST /v1/library/notes` | Yes | `NoteInput` → 201 `LibraryAddResult`. Up to 100,000 characters |
 | `PUT /v1/library/notes/:id` | Yes | `NoteInput` → `LibraryAddResult`. Notes only; other sources give `bad_request` |
@@ -96,6 +97,8 @@ core → {"type":"done","requestId":"r1","messageId":"ms_…","stopped":false}
 ## Versioning
 
 **Conversations live on the phone.** The app sends `ask` with `history` (the recent turns, oldest first, up to `HISTORY_MAX_TURNS`, each cut to `HISTORY_TURN_MAX_CHARS`). The Bevel answers from those turns and stores nothing; `start` then carries an empty `conversationId`. An `ask` without `history` (older apps) still makes the Bevel keep the conversation, and the `/v1/conversations` endpoints remain so the app can move those conversations to the phone once and delete them from the Bevel. `NoteInput.kind: "chat"` marks a note saved from a conversation ("Add to library"); those are editable like notes.
+
+**My Data categories** (`docs/MYDATA.md`). Every `LibrarySource` has a `category` (`DATA_CATEGORIES` in `shared/protocol.ts`, mirrored in the app). `NoteInput` and `FileUpload` take an optional `category`; without one it's `knowledge`, so older apps keep working. A category's privacy level decides what may leave the Bevel. `passwords` is reserved for the password manager: Core refuses to put anything there, and search never returns it. The encrypted link carries `PATCH`.
 
 Answers search the whole library: the pack and the owner's own notes and files. A Bevel with no pack still answers (a personal library can start blank), so asking no longer fails with `no_pack`. `DeviceInfo.library` gives the totals.
 

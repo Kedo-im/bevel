@@ -13,6 +13,7 @@ import {
   type LookupBriefRequest,
   type LookupRunRequest,
   type NoteInput,
+  type SourceChange,
   type PairFinishRequest,
   type PairStartRequest,
   type ResearchSaveRequest,
@@ -39,7 +40,7 @@ export async function createServer(core: BevelCore): Promise<FastifyInstance> {
   const allowed = new Set(core.cfg.corsOrigins);
   await app.register(cors, {
     origin: (origin, cb) => cb(null, !origin || allowed.has(origin)),
-    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
   });
   // Room for a question plus the recent turns the phone sends with it.
   await app.register(websocket, { options: { maxPayload: 512 * 1024 } });
@@ -103,7 +104,7 @@ export async function createServer(core: BevelCore): Promise<FastifyInstance> {
     if (typeof inner.path !== 'string' || !inner.path.startsWith('/v1/') || inner.path.startsWith('/v1/secure') || inner.path.startsWith('/v1/pair')) {
       throw new CoreError('bad_request', 'That isn’t something the encrypted link carries.');
     }
-    if (!['GET', 'POST', 'PUT', 'DELETE'].includes(inner.method)) throw new CoreError('bad_request', 'Unknown method.');
+    if (!['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(inner.method)) throw new CoreError('bad_request', 'Unknown method.');
     // The token inside must be this key's own phone.
     if (core.authenticate(inner.token)?.id !== env.kid) {
       return reply.send(sealReply(key, env, { status: 401, body: errorBody('unauthorized', 'This phone isn’t paired with this Bevel.') }));
@@ -175,6 +176,11 @@ export async function createServer(core: BevelCore): Promise<FastifyInstance> {
     phoneOf(req);
     core.removeSource(req.params.id);
     return reply.code(204).send();
+  });
+
+  app.patch<{ Params: { id: string } }>('/v1/library/sources/:id', async (req) => {
+    phoneOf(req);
+    return core.changeSource(req.params.id, (req.body ?? {}) as Partial<SourceChange>);
   });
 
   app.post('/v1/library/notes', { bodyLimit: 512 * 1024 }, async (req, reply) => {

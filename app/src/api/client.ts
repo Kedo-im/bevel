@@ -1,5 +1,8 @@
 import { BevelError, createLink, type BevelLink } from './link.ts';
 import type {
+  DataCategory,
+  LibrarySource,
+  SourceChange,
   Conversation,
   ConversationSummary,
   DeviceInfo,
@@ -192,8 +195,13 @@ export class BevelClient {
   }
 
   /** Uploads a file: `data` is its contents, base64-encoded. Reading and embedding can take a while. */
-  addFile(name: string, data: string): Promise<LibraryAddResult> {
-    return this.link.request('POST', '/v1/library/files', { name, data } satisfies FileUpload, { timeoutMs: 5 * 60_000 });
+  addFile(name: string, data: string, category?: DataCategory): Promise<LibraryAddResult> {
+    return this.link.request('POST', '/v1/library/files', { name, data, ...(category ? { category } : {}) } satisfies FileUpload, { timeoutMs: 5 * 60_000 });
+  }
+
+  /** Moves a source to another My Data category. */
+  moveSource(id: string, category: DataCategory): Promise<LibrarySource> {
+    return this.link.request('PATCH', `/v1/library/sources/${encodeURIComponent(id)}`, { category } satisfies SourceChange);
   }
 
   removeSource(id: string): Promise<void> {

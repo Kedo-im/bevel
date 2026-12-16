@@ -47,7 +47,7 @@ export interface BevelLink {
   readonly kind: LinkKind;
   /** For people: "Wi-Fi · 192.168.1.20". */
   readonly label: string;
-  request<T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown, opts?: RequestOptions): Promise<T>;
+  request<T>(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string, body?: unknown, opts?: RequestOptions): Promise<T>;
   openStream(cb: StreamCallbacks): StreamHandle;
 }
 
@@ -88,7 +88,7 @@ export class HttpLink implements BevelLink {
     return `${scheme}://${h}:${this.port}`;
   }
 
-  async request<T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown, opts: RequestOptions = {}): Promise<T> {
+  async request<T>(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string, body?: unknown, opts: RequestOptions = {}): Promise<T> {
     const { auth = true, timeoutMs = 8000 } = opts;
     if (auth && this.secret && this.token) {
       // The encrypted link: the whole request is sealed and goes to /v1/secure.

@@ -269,7 +269,7 @@ export interface SecureEnvelope extends Sealed {
 }
 
 export interface SecureRequest {
-  method: 'GET' | 'POST' | 'PUT' | 'DELETE';
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   path: string;
   body?: unknown;
   token: string;
