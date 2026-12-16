@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { Animated, Easing, Text, View } from 'react-native';
 import Svg, { Defs, Ellipse, LinearGradient, Polygon, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { fonts, makeStyles, useColors } from './theme';
@@ -36,6 +36,10 @@ const AnimatedEllipse = Animated.createAnimatedComponent(Ellipse);
 export function DeviceArt({ width = 80, lit = true, thinking = false }: { width?: number; lit?: boolean; thinking?: boolean }) {
   const colors = useColors();
   const glow = useRef(new Animated.Value(lit ? 1 : 0.1)).current;
+  // Gradient ids are page-wide on the web: a copy on a hidden screen with the same ids would
+  // lend this one its gradients, and those don't paint, so each drawing gets its own.
+  const uid = useId().replace(/[^A-Za-z0-9_-]/g, '');
+  const id = (name: string) => `${name}${uid}`;
 
   useEffect(() => {
     if (thinking) {
@@ -61,27 +65,27 @@ export function DeviceArt({ width = 80, lit = true, thinking = false }: { width?
       accessibilityLabel={thinking ? 'Your Bevel, thinking' : lit ? 'Your Bevel, on' : 'Your Bevel, not connected'}
     >
       <Defs>
-        <LinearGradient id="bvChamfer" x1="0" y1="0" x2="1" y2="1">
+        <LinearGradient id={id('bvChamfer')} x1="0" y1="0" x2="1" y2="1">
           <Stop offset="0" stopColor="#FAFBFC" />
           <Stop offset="0.22" stopColor="#C5C8CE" />
           <Stop offset="0.5" stopColor="#7A7E87" />
           <Stop offset="0.78" stopColor="#474A51" />
           <Stop offset="1" stopColor="#2C2E33" />
         </LinearGradient>
-        <LinearGradient id="bvFace" x1="0" y1="0" x2="0" y2="1">
+        <LinearGradient id={id('bvFace')} x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor="#35373C" />
           <Stop offset="1" stopColor="#1A1B1E" />
         </LinearGradient>
-        <RadialGradient id="bvGlow" cx="0.5" cy="0.5" r="0.5">
+        <RadialGradient id={id('bvGlow')} cx="0.5" cy="0.5" r="0.5">
           <Stop offset="0" stopColor="#FFB65C" stopOpacity="0.85" />
           <Stop offset="0.45" stopColor="#F4A24C" stopOpacity="0.35" />
           <Stop offset="1" stopColor="#F4A24C" stopOpacity="0" />
         </RadialGradient>
       </Defs>
-      <Rect x={0} y={0} width={720} height={1100} rx={120} fill="url(#bvChamfer)" />
-      <Rect x={24} y={24} width={672} height={1052} rx={98} fill="url(#bvFace)" />
+      <Rect x={0} y={0} width={720} height={1100} rx={120} fill={`url(#${id('bvChamfer')})`} />
+      <Rect x={24} y={24} width={672} height={1052} rx={98} fill={`url(#${id('bvFace')})`} />
       <Polygon points="300,360 389,360 420,391 420,480 300,480" fill={colors.ink} />
-      <AnimatedEllipse cx={360} cy={880} rx={170} ry={70} fill="url(#bvGlow)" opacity={glow} />
+      <AnimatedEllipse cx={360} cy={880} rx={170} ry={70} fill={`url(#${id('bvGlow')})`} opacity={glow} />
       <Rect x={312} y={872} width={96} height={16} rx={8} fill={lit ? '#FFC27A' : '#4A3F33'} />
     </Svg>
   );
