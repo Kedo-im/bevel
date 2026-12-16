@@ -1,16 +1,19 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useState } from 'react';
-import { AppState, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppState, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { PlanInfo } from '../api/protocol';
 import { useDevice } from '../state/device';
 import { BackIcon } from '../ui/Icons';
 import { Button, Card, IconButton, Notice } from '../ui/kit';
-import { colors, fonts, type } from '../ui/theme';
+import { fonts, makeStyles, useColors, useType } from '../ui/theme';
 
 /** What Bevel Plus adds, reached from the choice that needs it. Paying happens on the web page it opens. */
 export default function Plus() {
+  const colors = useColors();
+  const styles = useStyles();
+  const type = useType();
   const params = useLocalSearchParams<{ for?: string }>();
   const { client } = useDevice();
   const insets = useSafeAreaInsets();
@@ -44,7 +47,7 @@ export default function Plus() {
     setNote(null);
     try {
       // Inside the app, so closing the page comes straight back here.
-      await WebBrowser.openBrowserAsync((await get()).url, { toolbarColor: colors.bg, controlsColor: colors.accent, dismissButtonStyle: 'close' });
+      await WebBrowser.openBrowserAsync((await get()).url, { toolbarColor: colors.bg, controlsColor: colors.accentText, dismissButtonStyle: 'close' });
       void client?.plan().then(setPlan).catch(() => {});
     } catch (err) {
       setNote(err instanceof Error ? err.message : 'That didn’t work.');
@@ -106,6 +109,8 @@ export default function Plus() {
 }
 
 function Line({ title, detail }: { title: string; detail: string }) {
+  const styles = useStyles();
+  const type = useType();
   return (
     <View style={{ gap: 2 }}>
       <Text style={styles.cardTitle}>{title}</Text>
@@ -114,11 +119,11 @@ function Line({ title, detail }: { title: string; detail: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
   title: { flex: 1, textAlign: 'center', fontFamily: fonts.semibold, fontSize: 16, color: colors.text },
   body: { padding: 20, gap: 16 },
   price: { fontFamily: fonts.semibold, fontSize: 22, color: colors.text },
   lead: { fontFamily: fonts.semibold, fontSize: 22, lineHeight: 28, color: colors.text },
   cardTitle: { fontFamily: fonts.semibold, fontSize: 15, color: colors.text },
-});
+}));

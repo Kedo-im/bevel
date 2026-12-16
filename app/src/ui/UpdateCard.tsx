@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import type { UpdateCheck } from '../api/protocol';
 import { useDevice } from '../state/device';
 import { Button, Card, Eyebrow, Notice } from './kit';
-import { colors, fonts, type } from './theme';
+import { fonts, makeStyles, useType } from './theme';
 
 /** "Check for updates" → "Version 1.1.0 is ready" → "Install". New knowledge arrives over the internet. */
 export function UpdateCard() {
+  const styles = useStyles();
+  const type = useType();
   const { client, info, refresh } = useDevice();
   const [check, setCheck] = useState<UpdateCheck | null>(null);
   const [state, setState] = useState<'idle' | 'checking' | 'installing' | 'rolling'>('idle');
@@ -86,7 +88,7 @@ export function UpdateCard() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 16 },
   value: { fontFamily: fonts.medium, fontSize: 16, color: colors.text },
-});
+}));

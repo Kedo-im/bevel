@@ -1,6 +1,6 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Backup } from '../api/protocol';
 import { bytesToUtf8, fromBase64 } from '../../../shared/secure.ts';
@@ -10,7 +10,7 @@ import { BackIcon, LockIcon } from '../ui/Icons';
 import { dismissOnScroll, keyboardBehavior } from '../ui/keyboard';
 import { Button, Card, IconButton, Notice } from '../ui/kit';
 import { pickDocument } from '../ui/pickFile';
-import { colors, fonts, radius, type } from '../ui/theme';
+import { fonts, makeStyles, radius, useColors, useType } from '../ui/theme';
 
 /**
  * Encryption at rest (docs/SECURITY.md).
@@ -19,6 +19,9 @@ import { colors, fonts, radius, type } from '../ui/theme';
  * - `mode=restore`: put a backup onto a new Bevel.
  */
 export default function VaultScreen() {
+  const colors = useColors();
+  const styles = useStyles();
+  const type = useType();
   const { ready, saved, client, refresh } = useDevice();
   const insets = useSafeAreaInsets();
   const { mode = 'setup' } = useLocalSearchParams<{ mode?: 'setup' | 'recover' | 'restore' }>();
@@ -124,7 +127,7 @@ export default function VaultScreen() {
         {mode === 'setup' && !recoveryKey ? (
           <>
             <View style={styles.hero}>
-              <LockIcon size={28} color={colors.accent} />
+              <LockIcon size={28} color={colors.accentText} />
               <Text style={type.body}>Your notes, files and everything Bevel learns are encrypted on your Bevel. Only this phone can unlock them.</Text>
             </View>
             <Card style={{ gap: 10 }}>
@@ -186,7 +189,7 @@ export default function VaultScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   fill: { flex: 1, backgroundColor: colors.bg },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
   title: { flex: 1, fontFamily: fonts.semibold, fontSize: 16, color: colors.text, textAlign: 'center' },
@@ -212,4 +215,4 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
   },
   fileName: { fontFamily: fonts.medium, fontSize: 15, color: colors.text },
-});
+}));

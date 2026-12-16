@@ -4,10 +4,13 @@ import type { ClarifyAnswer } from '../api/clarify';
 import type { ClarifyQuestion } from '../api/protocol';
 import { Button, IconButton } from './kit';
 import { CloseIcon } from './Icons';
-import { colors, fonts, radius, type } from './theme';
+import { fonts, makeStyles, radius, useColors, useType } from './theme';
 
 /** Questions before an answer, one at a time: tap a choice, or write your own. */
 export function AskCard({ questions, answers, onAnswers, onPlus, onCancel }: { questions: ClarifyQuestion[]; answers: (ClarifyAnswer | null)[]; onAnswers: (a: (ClarifyAnswer | null)[]) => void; /** A choice that's part of Bevel Plus. */ onPlus: (id: 'web' | 'ai') => void; onCancel: () => void }) {
+  const colors = useColors();
+  const styles = useStyles();
+  const type = useType();
   const [text, setText] = useState('');
   const step = answers.length;
   const q = questions[step];
@@ -65,7 +68,7 @@ export function AskCard({ questions, answers, onAnswers, onPlus, onCancel }: { q
 /** "Patent filing" → "patent filing", so it doesn't look like a name. "IP strategy" stays. */
 const lower = (t: string) => (/^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t);
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: { borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, paddingHorizontal: 14, paddingTop: 8, paddingBottom: 4 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
   question: { flex: 1, fontFamily: fonts.semibold, fontSize: 16, lineHeight: 22, color: colors.text },
@@ -73,7 +76,7 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.6 },
   number: { width: 26, height: 26, lineHeight: 26, borderRadius: 8, overflow: 'hidden', textAlign: 'center', backgroundColor: colors.border, color: colors.textSecondary, fontFamily: fonts.semibold, fontSize: 13 },
   label: { fontFamily: fonts.regular, fontSize: 16, color: colors.text },
-  plus: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: colors.accent, color: colors.accent, fontFamily: fonts.semibold, fontSize: 12 },
+  plus: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: colors.accent, color: colors.accentText, fontFamily: fonts.semibold, fontSize: 12 },
   input: { flex: 1, minHeight: 44, color: colors.text, fontFamily: fonts.regular, fontSize: 16 },
   foot: { flexDirection: 'row', alignItems: 'center', gap: 4, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-});
+}));

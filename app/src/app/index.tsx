@@ -1,6 +1,6 @@
 import { Redirect, router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dismissOnScroll, keyboardBehavior, useKeyboardVisible } from '../ui/keyboard';
 import { canDelete, deleteConversation, listConversations, onConversationsChanged, type LocalSummary } from '../state/conversations';
@@ -12,11 +12,13 @@ import { Composer } from '../ui/Composer';
 import { libraryMark, plural, relativeTime } from '../ui/format';
 import { ChevronRightIcon, LockIcon, SettingsIcon } from '../ui/Icons';
 import { Button, Card, Eyebrow, IconButton, Notice, StatusDot } from '../ui/kit';
-import { colors, fonts, type } from '../ui/theme';
+import { fonts, makeStyles, useType } from '../ui/theme';
 import { UpdateCard } from '../ui/UpdateCard';
 
 /** Home: the device, its library, updates, recent questions, and the ask field. */
 export default function Home() {
+  const styles = useStyles();
+  const type = useType();
   const { ready, saved, info, connection, problem, vaultProblem, finding, searchNote, retry } = useDevice();
   const insets = useSafeAreaInsets();
   const keyboardUp = useKeyboardVisible();
@@ -223,7 +225,7 @@ export default function Home() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   fill: { flex: 1, backgroundColor: colors.bg },
   scroll: { paddingHorizontal: 20, paddingBottom: 24, gap: 16 },
   header: { height: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -239,5 +241,5 @@ const styles = StyleSheet.create({
   listMeta: { fontFamily: fonts.regular, fontSize: 13, color: colors.textMuted },
   composer: { paddingHorizontal: 20, paddingTop: 8, backgroundColor: colors.bg },
   sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  seeAll: { fontFamily: fonts.medium, fontSize: 14, color: colors.accent },
-});
+  seeAll: { fontFamily: fonts.medium, fontSize: 14, color: colors.accentText },
+}));

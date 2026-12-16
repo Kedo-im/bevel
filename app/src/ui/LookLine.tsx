@@ -1,11 +1,11 @@
-import { ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Text, TextInput, View } from 'react-native';
 import type { ClarifyAnswer } from '../api/clarify';
 import type { BriefNeed, ClarifyQuestion, HiddenName, LookupBrief, LookupPlan, TaskKind } from '../api/protocol';
 import type { TimelineItem } from '../state/conversations';
 import { AskCard } from './AskCard';
 import { StepLine, Timeline } from './Steps';
 import { Button } from './kit';
-import { colors, fonts, radius, type } from './theme';
+import { fonts, makeStyles, radius, useColors, useType } from './theme';
 
 /** Where a "Look further" is, shown in the chat where its answer will appear. */
 export interface Look {
@@ -46,6 +46,9 @@ export interface Look {
 
 /** One line in the chat, with a Cancel until the words are sent. Private-looking words wait for a tap. */
 export function LookLine({ look, onAnswers, onPlus, onQuery, onSend, onCancel }: { look: Look; onAnswers: (a: (ClarifyAnswer | null)[]) => void; onPlus: (id: 'web' | 'ai') => void; onQuery: (q: string) => void; onSend: () => void; onCancel: () => void }) {
+  const colors = useColors();
+  const styles = useStyles();
+  const type = useType();
   const to = look.plan?.destinations[0];
   const name = to?.name ?? 'the web';
   const ai = to?.kind === 'ai';
@@ -88,7 +91,7 @@ export function LookLine({ look, onAnswers, onPlus, onQuery, onSend, onCancel }:
   }
   return (
     <View style={styles.line} accessibilityLiveRegion="polite">
-      <ActivityIndicator size="small" color={colors.accent} />
+      <ActivityIndicator size="small" color={colors.accentText} />
       <Text style={styles.text}>
         {look.note ? `${look.note} ` : ''}
         {look.stage === 'planning' ? (look.before === 'answer' || look.prefer === 'ai' ? 'Thinking…' : 'Looking further…') : ai ? 'Working on it…' : `Searching ${name} for “${look.query}”…`}
@@ -107,12 +110,12 @@ export function money(dollars: number): string {
   return dollars < 0.01 ? '' : dollars < 1 ? `${Math.round(dollars * 100)}¢` : `$${dollars.toFixed(2)}`;
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   line: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
   text: { flex: 1, fontFamily: fonts.regular, fontSize: 14, color: colors.textSecondary },
-  cancel: { fontFamily: fonts.semibold, fontSize: 14, color: colors.accent, paddingVertical: 12, paddingHorizontal: 8 },
+  cancel: { fontFamily: fonts.semibold, fontSize: 14, color: colors.accentText, paddingVertical: 12, paddingHorizontal: 8 },
   confirm: { gap: 10 },
   input: { minHeight: 48, paddingHorizontal: 14, paddingVertical: 10, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, color: colors.text, fontFamily: fonts.regular, fontSize: 16 },
   buttons: { flexDirection: 'row', gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-});
+}));

@@ -1,5 +1,5 @@
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
-import { colors } from './theme';
+import { useColors } from './theme';
 
 export interface IconProps {
   size?: number;
@@ -14,7 +14,9 @@ const stroke = (color: string, width = 1.8) => ({
   fill: 'none',
 });
 
-export function SettingsIcon({ size = 20, color = colors.text }: IconProps) {
+export function SettingsIcon({ size = 20, color }: IconProps) {
+  const colors = useColors();
+  color ??= colors.text;
   const s = stroke(color);
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -28,7 +30,9 @@ export function SettingsIcon({ size = 20, color = colors.text }: IconProps) {
   );
 }
 
-export function BackIcon({ size = 22, color = colors.text }: IconProps) {
+export function BackIcon({ size = 22, color }: IconProps) {
+  const colors = useColors();
+  color ??= colors.text;
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
       <Path d="M15 5l-7 7 7 7" {...stroke(color, 2)} />
@@ -36,7 +40,9 @@ export function BackIcon({ size = 22, color = colors.text }: IconProps) {
   );
 }
 
-export function SendIcon({ size = 20, color = colors.ink }: IconProps) {
+export function SendIcon({ size = 20, color }: IconProps) {
+  const colors = useColors();
+  color ??= colors.ink;
   const s = stroke(color, 2);
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -46,7 +52,9 @@ export function SendIcon({ size = 20, color = colors.ink }: IconProps) {
   );
 }
 
-export function StopIcon({ size = 18, color = colors.ink }: IconProps) {
+export function StopIcon({ size = 18, color }: IconProps) {
+  const colors = useColors();
+  color ??= colors.ink;
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
       <Rect x={6} y={6} width={12} height={12} rx={2.5} fill={color} />
@@ -54,7 +62,9 @@ export function StopIcon({ size = 18, color = colors.ink }: IconProps) {
   );
 }
 
-export function LockIcon({ size = 16, color = colors.textSecondary }: IconProps) {
+export function LockIcon({ size = 16, color }: IconProps) {
+  const colors = useColors();
+  color ??= colors.textSecondary;
   const s = stroke(color);
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -64,7 +74,9 @@ export function LockIcon({ size = 16, color = colors.textSecondary }: IconProps)
   );
 }
 
-export function WifiIcon({ size = 16, color = colors.text }: IconProps) {
+export function WifiIcon({ size = 16, color }: IconProps) {
+  const colors = useColors();
+  color ??= colors.text;
   const s = stroke(color);
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -76,7 +88,9 @@ export function WifiIcon({ size = 16, color = colors.text }: IconProps) {
   );
 }
 
-export function BluetoothIcon({ size = 16, color = colors.text }: IconProps) {
+export function BluetoothIcon({ size = 16, color }: IconProps) {
+  const colors = useColors();
+  color ??= colors.text;
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
       <Path d="M7 7l10 10-5 5V2l5 5L7 17" {...stroke(color)} />
@@ -84,7 +98,9 @@ export function BluetoothIcon({ size = 16, color = colors.text }: IconProps) {
   );
 }
 
-export function CableIcon({ size = 16, color = colors.text }: IconProps) {
+export function CableIcon({ size = 16, color }: IconProps) {
+  const colors = useColors();
+  color ??= colors.text;
   const s = stroke(color);
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -96,7 +112,9 @@ export function CableIcon({ size = 16, color = colors.text }: IconProps) {
   );
 }
 
-export function NewChatIcon({ size = 20, color = colors.text }: IconProps) {
+export function NewChatIcon({ size = 20, color }: IconProps) {
+  const colors = useColors();
+  color ??= colors.text;
   const s = stroke(color);
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -106,7 +124,9 @@ export function NewChatIcon({ size = 20, color = colors.text }: IconProps) {
   );
 }
 
-export function ScanIcon({ size = 20, color = colors.ink }: IconProps) {
+export function ScanIcon({ size = 20, color }: IconProps) {
+  const colors = useColors();
+  color ??= colors.ink;
   const s = stroke(color, 2);
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -119,7 +139,9 @@ export function ScanIcon({ size = 20, color = colors.ink }: IconProps) {
   );
 }
 
-export function ThumbIcon({ size = 18, color = colors.textMuted, down = false }: IconProps & { down?: boolean }) {
+export function ThumbIcon({ size = 18, color, down = false }: IconProps & { down?: boolean }) {
+  const colors = useColors();
+  color ??= colors.textMuted;
   const s = stroke(color);
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" style={down ? { transform: [{ rotate: '180deg' }] } : undefined}>
@@ -129,7 +151,9 @@ export function ThumbIcon({ size = 18, color = colors.textMuted, down = false }:
   );
 }
 
-export function GlobeIcon({ size = 18, color = colors.textMuted }: IconProps) {
+export function GlobeIcon({ size = 18, color }: IconProps) {
+  const colors = useColors();
+  color ??= colors.textMuted;
   const s = stroke(color);
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -139,7 +163,9 @@ export function GlobeIcon({ size = 18, color = colors.textMuted }: IconProps) {
   );
 }
 
-export function LibraryIcon({ size = 18, color = colors.textMuted }: IconProps) {
+export function LibraryIcon({ size = 18, color }: IconProps) {
+  const colors = useColors();
+  color ??= colors.textMuted;
   const s = stroke(color);
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -148,7 +174,9 @@ export function LibraryIcon({ size = 18, color = colors.textMuted }: IconProps) 
   );
 }
 
-export function CloseIcon({ size = 22, color = colors.text }: IconProps) {
+export function CloseIcon({ size = 22, color }: IconProps) {
+  const colors = useColors();
+  color ??= colors.text;
   const s = stroke(color, 2);
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -157,7 +185,9 @@ export function CloseIcon({ size = 22, color = colors.text }: IconProps) {
   );
 }
 
-export function TrashIcon({ size = 20, color = colors.textSecondary }: IconProps) {
+export function TrashIcon({ size = 20, color }: IconProps) {
+  const colors = useColors();
+  color ??= colors.textSecondary;
   const s = stroke(color);
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -169,7 +199,9 @@ export function TrashIcon({ size = 20, color = colors.textSecondary }: IconProps
   );
 }
 
-export function ChevronRightIcon({ size = 18, color = colors.textMuted }: IconProps) {
+export function ChevronRightIcon({ size = 18, color }: IconProps) {
+  const colors = useColors();
+  color ??= colors.textMuted;
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
       <Path d="M9 5l7 7-7 7" {...stroke(color, 2)} />
@@ -177,7 +209,9 @@ export function ChevronRightIcon({ size = 18, color = colors.textMuted }: IconPr
   );
 }
 
-export function AlertIcon({ size = 18, color = colors.accent }: IconProps) {
+export function AlertIcon({ size = 18, color }: IconProps) {
+  const colors = useColors();
+  color ??= colors.accentText;
   const s = stroke(color);
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -188,7 +222,9 @@ export function AlertIcon({ size = 18, color = colors.accent }: IconProps) {
   );
 }
 
-export function CheckIcon({ size = 16, color = colors.text }: IconProps) {
+export function CheckIcon({ size = 16, color }: IconProps) {
+  const colors = useColors();
+  color ??= colors.text;
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
       <Path d="M5 12.5l4.5 4.5L19 7.5" {...stroke(color, 2.6)} />

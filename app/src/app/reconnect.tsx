@@ -7,10 +7,13 @@ import { isValidHost, parsePairUri } from '../api/pairing';
 import { useDevice } from '../state/device';
 import { BackIcon } from '../ui/Icons';
 import { Button, IconButton, Notice } from '../ui/kit';
-import { colors, fonts, radius, type } from '../ui/theme';
+import { fonts, makeStyles, radius, useColors, useType } from '../ui/theme';
 
 /** Takes only the address from the Bevel's QR code. The phone stays paired and the code isn't used. */
 export default function Reconnect() {
+  const colors = useColors();
+  const styles = useStyles();
+  const type = useType();
   const { ready, saved, changeAddress } = useDevice();
   const insets = useSafeAreaInsets();
   const [permission, requestPermission] = useCameraPermissions();
@@ -70,7 +73,7 @@ export default function Reconnect() {
         )}
         {busy ? (
           <View style={styles.busy} accessibilityLiveRegion="polite">
-            <ActivityIndicator color={colors.accent} />
+            <ActivityIndicator color={colors.accentText} />
             <Text style={type.small}>{busy}</Text>
           </View>
         ) : null}
@@ -80,11 +83,11 @@ export default function Reconnect() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   fill: { flex: 1, backgroundColor: colors.bg },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
   title: { flex: 1, fontFamily: fonts.semibold, fontSize: 16, color: colors.text, textAlign: 'center' },
   scroll: { padding: 20, gap: 16 },
   camera: { aspectRatio: 1, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: colors.surface },
   busy: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
-});
+}));

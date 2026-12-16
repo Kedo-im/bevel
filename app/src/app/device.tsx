@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { shareBackup } from '../ui/backupFile';
 import { confirm } from '../ui/confirm';
@@ -13,11 +13,14 @@ import { ConnectionPicker } from '../ui/ConnectionPicker';
 import { plural, relativeTime } from '../ui/format';
 import { BackIcon, GlobeIcon, LockIcon } from '../ui/Icons';
 import { Button, Card, Eyebrow, IconButton, Notice, Row, StatusLine } from '../ui/kit';
-import { colors, fonts, radius, type } from '../ui/theme';
+import { fonts, makeStyles, radius, useColors, useType } from '../ui/theme';
 import { UpdateCard } from '../ui/UpdateCard';
 
 /** Everything about the paired Bevel: connection, plan, model, library, updates, phones, and forgetting it. */
 export default function DeviceScreen() {
+  const colors = useColors();
+  const styles = useStyles();
+  const type = useType();
   const { ready, saved, info, client, connection, forget, changeAddress, refresh } = useDevice();
   const [backingUp, setBackingUp] = useState(false);
   const [backupNote, setBackupNote] = useState<{ text: string; error?: boolean } | null>(null);
@@ -196,7 +199,7 @@ export default function DeviceScreen() {
             </>
           ) : (
             <>
-              <StatusLine icon={<LockIcon size={20} color={colors.accent} />} title={info.vault === 'locked' ? 'Locked' : 'On'} active>
+              <StatusLine icon={<LockIcon size={20} color={colors.accentText} />} title={info.vault === 'locked' ? 'Locked' : 'On'} active>
                 {info.vault === 'locked' ? 'Encrypted, and waiting to be unlocked.' : 'Your library is encrypted. Your phone unlocks it after a restart.'}
               </StatusLine>
               {info.vault === 'locked' ? (
@@ -215,7 +218,7 @@ export default function DeviceScreen() {
 
         <Card>
           <Eyebrow>Your plan</Eyebrow>
-          <StatusLine icon={<GlobeIcon size={20} color={account ? colors.accent : colors.textMuted} />} title={account ? (account.plan === 'plus' ? 'Bevel Plus' : 'Included with your Bevel') : 'On your Bevel only'} active={!!account}>
+          <StatusLine icon={<GlobeIcon size={20} color={account ? colors.accentText : colors.textMuted} />} title={account ? (account.plan === 'plus' ? 'Bevel Plus' : 'Included with your Bevel') : 'On your Bevel only'} active={!!account}>
             {account ? (account.plan === 'plus' ? 'Advanced AI and web search, for when your library isn’t enough.' : 'Web search, for when your library isn’t enough. Bevel Plus adds Advanced AI.') : 'Shown once Bevel’s service can be reached.'}
           </StatusLine>
           <Button label="See your plan" variant="secondary" onPress={() => router.push('/services')} />
@@ -261,7 +264,7 @@ export default function DeviceScreen() {
               <View style={{ flex: 1 }}>
                 <Text style={styles.phoneName}>
                   {ph.name}
-                  {ph.current ? <Text style={{ color: colors.accent }}> · This phone</Text> : null}
+                  {ph.current ? <Text style={{ color: colors.accentText }}> · This phone</Text> : null}
                 </Text>
                 <Text style={type.small}>
                   Paired {relativeTime(ph.pairedAt)}
@@ -281,7 +284,7 @@ export default function DeviceScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   fill: { flex: 1, backgroundColor: colors.bg },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
   title: { flex: 1, fontFamily: fonts.semibold, fontSize: 16, color: colors.text, textAlign: 'center' },
@@ -290,4 +293,4 @@ const styles = StyleSheet.create({
   backup: { gap: 8, marginTop: 6, paddingTop: 16, borderTopWidth: 1, borderTopColor: colors.border },
   phone: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48 },
   phoneName: { fontFamily: fonts.medium, fontSize: 15, color: colors.text },
-});
+}));

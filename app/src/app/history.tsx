@@ -1,6 +1,6 @@
 import { Redirect, router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { canDelete, deleteConversation, listConversations, onConversationsChanged, type LocalSummary } from '../state/conversations';
 import { useDevice } from '../state/device';
@@ -9,10 +9,13 @@ import { confirm } from '../ui/confirm';
 import { libraryMark, plural, relativeTime } from '../ui/format';
 import { BackIcon, NewChatIcon, TrashIcon } from '../ui/Icons';
 import { Button, Card, IconButton, Notice } from '../ui/kit';
-import { colors, fonts, type } from '../ui/theme';
+import { fonts, makeStyles, useColors, useType } from '../ui/theme';
 
 /** Every conversation this phone has on the Bevel, newest first, with delete. */
 export default function History() {
+  const colors = useColors();
+  const styles = useStyles();
+  const type = useType();
   const { ready, saved } = useDevice();
   const insets = useSafeAreaInsets();
   const [list, setList] = useState<LocalSummary[] | null>(null);
@@ -90,8 +93,8 @@ export default function History() {
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            tintColor={colors.accent}
-            colors={[colors.accent]}
+            tintColor={colors.accentText}
+            colors={[colors.accentText]}
             onRefresh={async () => {
               setRefreshing(true);
               await load();
@@ -101,7 +104,7 @@ export default function History() {
         }
       >
         {error ? <Notice tone="error">{error}</Notice> : null}
-        {list === null && !error ? <ActivityIndicator color={colors.accent} style={{ marginTop: 40 }} /> : null}
+        {list === null && !error ? <ActivityIndicator color={colors.accentText} style={{ marginTop: 40 }} /> : null}
         {list && !list.length ? (
           <View style={styles.empty}>
             <BevelMark size={28} color={colors.textMuted} />
@@ -147,7 +150,7 @@ export default function History() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   fill: { flex: 1, backgroundColor: colors.bg },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
   title: { flex: 1, fontFamily: fonts.semibold, fontSize: 16, color: colors.text, textAlign: 'center' },
@@ -160,4 +163,4 @@ const styles = StyleSheet.create({
   rowTitle: { fontFamily: fonts.medium, fontSize: 15, color: colors.text },
   rowMeta: { fontFamily: fonts.regular, fontSize: 13, color: colors.textMuted },
   trash: { width: 44, height: 44, marginRight: 4 },
-});
+}));

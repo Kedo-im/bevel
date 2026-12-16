@@ -1,6 +1,6 @@
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { ResearchFindings, ResearchPlan, ResearchSaved } from '../api/protocol';
 import { useDevice } from '../state/device';
@@ -8,7 +8,7 @@ import { plural } from '../ui/format';
 import { BackIcon, CloseIcon } from '../ui/Icons';
 import { dismissOnScroll, keyboardBehavior } from '../ui/keyboard';
 import { Button, Card, Eyebrow, IconButton, Notice } from '../ui/kit';
-import { colors, fonts, radius, type } from '../ui/theme';
+import { fonts, makeStyles, radius, useColors, useType } from '../ui/theme';
 
 type Step = 'topic' | 'plan' | 'searching' | 'pages' | 'saving' | 'done';
 
@@ -17,6 +17,9 @@ type Step = 'topic' | 'plan' | 'searching' | 'pages' | 'saving' | 'done';
  * seen the searches and where they go; only the pages they keep go into the library.
  */
 export default function Research() {
+  const colors = useColors();
+  const styles = useStyles();
+  const type = useType();
   const { ready, saved, client, refresh } = useDevice();
   const insets = useSafeAreaInsets();
   const [step, setStep] = useState<Step>('topic');
@@ -138,7 +141,7 @@ export default function Research() {
 
         {step === 'searching' || step === 'saving' ? (
           <View style={styles.busy} accessibilityLiveRegion="polite">
-            <ActivityIndicator color={colors.accent} />
+            <ActivityIndicator color={colors.accentText} />
             <Text style={type.small}>{step === 'searching' ? 'Searching and reading pages… this can take a minute.' : report ? 'Adding the pages and writing the report…' : 'Adding the pages…'}</Text>
           </View>
         ) : null}
@@ -207,7 +210,7 @@ export default function Research() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   fill: { flex: 1, backgroundColor: colors.bg },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
   title: { flex: 1, fontFamily: fonts.semibold, fontSize: 16, color: colors.text, textAlign: 'center' },
@@ -238,4 +241,4 @@ const styles = StyleSheet.create({
   box: { width: 24, height: 24, borderRadius: 6, borderWidth: 1.5, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
   boxOn: { backgroundColor: colors.accent, borderColor: colors.accent },
   tick: { color: colors.ink, fontFamily: fonts.semibold, fontSize: 14 },
-});
+}));

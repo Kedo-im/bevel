@@ -12,12 +12,15 @@ import { installId } from '../state/storage';
 import { DeviceArt, Lockup } from '../ui/Brand';
 import { ScanIcon } from '../ui/Icons';
 import { Button, Notice } from '../ui/kit';
-import { colors, fonts, radius, type } from '../ui/theme';
+import { fonts, makeStyles, radius, useColors, useType } from '../ui/theme';
 
 type Mode = 'choose' | 'scan' | 'manual';
 
 /** Pair this phone with a Bevel: scan the QR code, or type the address and 6-digit code. */
 export default function Pair() {
+  const colors = useColors();
+  const styles = useStyles();
+  const type = useType();
   const params = useLocalSearchParams<{ h?: string; p?: string; c?: string; n?: string; id?: string }>();
   const { setPaired, forgotten } = useDevice();
   const insets = useSafeAreaInsets();
@@ -92,7 +95,7 @@ export default function Pair() {
 
         {busy ? (
           <View style={styles.busy}>
-            <ActivityIndicator color={colors.accent} />
+            <ActivityIndicator color={colors.accentText} />
             <Text style={type.small}>{busy}</Text>
           </View>
         ) : mode === 'choose' ? (
@@ -157,6 +160,8 @@ function Field({
   returnKeyType?: 'done' | 'next';
   onSubmit?: () => void;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <View style={{ gap: 6 }}>
       <Text style={styles.label}>{label}</Text>
@@ -178,7 +183,7 @@ function Field({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   fill: { flex: 1, backgroundColor: colors.bg },
   scroll: { paddingHorizontal: 20, gap: 20, flexGrow: 1 },
   header: { height: 44, justifyContent: 'center' },
@@ -200,4 +205,4 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     fontSize: 17,
   },
-});
+}));

@@ -1,6 +1,6 @@
 import { Redirect, router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Linking, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Linking, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { PlanInfo, ServiceInfo, ServiceUpdate } from '../api/protocol';
 import { useDevice } from '../state/device';
@@ -9,10 +9,13 @@ import { confirm } from '../ui/confirm';
 import { BackIcon, GlobeIcon } from '../ui/Icons';
 import { dismissOnScroll, keyboardBehavior } from '../ui/keyboard';
 import { Button, Card, IconButton, Notice, StatusLine } from '../ui/kit';
-import { colors, fonts, radius, type } from '../ui/theme';
+import { fonts, makeStyles, radius, useColors, useType } from '../ui/theme';
 
 /** Services Bevel may ask when its library isn't enough. The owner's own keys, kept encrypted on the Bevel. */
 export default function Services() {
+  const colors = useColors();
+  const styles = useStyles();
+  const type = useType();
   const { ready, saved, client, info } = useDevice();
   const insets = useSafeAreaInsets();
   const [list, setList] = useState<ServiceInfo[] | null>(null);
@@ -107,10 +110,10 @@ export default function Services() {
         {advanced ? <Text style={type.small}>Your own keys go straight to the provider, not through Bevel, and are used instead of Bevel’s. AI models cost a little each time, so the price shows before you choose.</Text> : null}
         {advanced && locked ? <Notice>Turn on Library protection in Settings first, so keys are kept encrypted.</Notice> : null}
         {error && !editing ? <Notice tone="error">{error}</Notice> : null}
-        {!list && !error ? <ActivityIndicator color={colors.accent} style={{ marginTop: 30 }} /> : null}
+        {!list && !error ? <ActivityIndicator color={colors.accentText} style={{ marginTop: 30 }} /> : null}
         {(advanced ? (list ?? []) : []).filter((s) => s.keyUrl).map((s) => (
           <Card key={s.id}>
-            <StatusLine icon={<GlobeIcon size={20} color={s.connected ? colors.accent : colors.textMuted} />} title={s.name} active={s.connected}>
+            <StatusLine icon={<GlobeIcon size={20} color={s.connected ? colors.accentText : colors.textMuted} />} title={s.name} active={s.connected}>
               {s.connected ? (s.keyUrl ? `Connected · key ${s.keyHint}` : 'Ready · for general knowledge') : s.price}
             </StatusLine>
             <Text style={type.small}>{s.privacy}</Text>
@@ -135,7 +138,7 @@ export default function Services() {
                 />
                 <Text style={styles.label}>{s.freeSearches ? 'Stop after this many searches a month' : 'Stop after this many dollars a month'}</Text>
                 <TextInput value={limit} onChangeText={setLimit} keyboardType="decimal-pad" placeholderTextColor={colors.textMuted} accessibilityLabel={s.freeSearches ? 'Stop after this many searches a month' : 'Stop after this many dollars a month'} style={styles.input} />
-                <Text style={[type.small, s.freeSearches && Number(limit) > s.freeSearches ? { color: colors.accent } : null]}>
+                <Text style={[type.small, s.freeSearches && Number(limit) > s.freeSearches ? { color: colors.accentText } : null]}>
                   {s.freeSearches
                     ? Number(limit) > s.freeSearches
                       ? `Over ${s.freeSearches.toLocaleString()} a month, ${s.name} charges about $${s.perSearch * 1000} for every 1,000 searches.`
@@ -163,6 +166,8 @@ export default function Services() {
 
 /** What's included, how much is left, and when it starts over. */
 function PlanCard({ plan }: { plan: PlanInfo }) {
+  const colors = useColors();
+  const type = useType();
   const a = plan.account;
   if (!a) {
     return (
@@ -177,7 +182,7 @@ function PlanCard({ plan }: { plan: PlanInfo }) {
   const resets = new Date(a.resetsAt).toLocaleDateString(undefined, { month: 'long', day: 'numeric', timeZone: 'UTC' });
   return (
     <Card>
-      <StatusLine icon={<GlobeIcon size={20} color={colors.accent} />} title={a.plan === 'plus' ? 'Bevel Plus' : 'Included with your Bevel'} active>
+      <StatusLine icon={<GlobeIcon size={20} color={colors.accentText} />} title={a.plan === 'plus' ? 'Bevel Plus' : 'Included with your Bevel'} active>
         {a.plan === 'plus' ? 'Advanced AI and web search' : 'Web search'}
       </StatusLine>
       {a.limit.ai ? <Meter text={a.available.ai || a.used.ai >= a.limit.ai ? `${Math.min(a.used.ai, a.limit.ai)} of ${a.limit.ai} advanced AI answers used` : 'Advanced AI isn’t available right now'} used={a.used.ai} limit={a.limit.ai} /> : null}
@@ -189,6 +194,8 @@ function PlanCard({ plan }: { plan: PlanInfo }) {
 }
 
 function Meter({ text, used, limit }: { text: string; used: number; limit: number }) {
+  const styles = useStyles();
+  const type = useType();
   return (
     <View style={{ gap: 6 }}>
       <Text style={type.small}>{text}</Text>
@@ -202,7 +209,7 @@ function Meter({ text, used, limit }: { text: string; used: number; limit: numbe
 /** Dollars as a number of searches. */
 const searches = (s: ServiceInfo, dollars: number) => Math.round(dollars / s.perSearch);
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   track: { height: 6, borderRadius: 3, backgroundColor: colors.border, overflow: 'hidden' },
   fillBar: { height: 6, borderRadius: 3, backgroundColor: colors.accent },
   label: { fontFamily: fonts.medium, fontSize: 14, color: colors.textSecondary },
@@ -212,4 +219,4 @@ const styles = StyleSheet.create({
   scroll: { padding: 20, gap: 16 },
   input: { minHeight: 48, paddingHorizontal: 14, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.bg, color: colors.text, fontFamily: fonts.regular, fontSize: 16 },
   buttons: { flexDirection: 'row', gap: 8 },
-});
+}));

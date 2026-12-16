@@ -1,6 +1,6 @@
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, fonts, radius } from './theme';
+import { fonts, makeStyles, radius, useColors } from './theme';
 
 export interface SheetOption {
   label: string;
@@ -13,6 +13,8 @@ export interface SheetOption {
 
 /** A small menu that slides up from the bottom. Tapping outside or Cancel closes it. */
 export function Sheet({ visible, title, options, onClose }: { visible: boolean; title?: string; options: SheetOption[]; onClose: () => void }) {
+  const colors = useColors();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
@@ -45,8 +47,8 @@ export function Sheet({ visible, title, options, onClose }: { visible: boolean; 
   );
 }
 
-const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)' },
+const useStyles = makeStyles((colors) => ({
+  backdrop: { flex: 1, backgroundColor: colors.backdrop },
   sheet: {
     backgroundColor: colors.surface,
     borderTopLeftRadius: radius.xl,
@@ -61,4 +63,4 @@ const styles = StyleSheet.create({
   label: { fontFamily: fonts.medium, fontSize: 16, color: colors.text },
   detail: { fontFamily: fonts.regular, fontSize: 13, color: colors.textMuted },
   cancel: { marginTop: 4, borderTopWidth: 1, borderTopColor: colors.border, borderRadius: 0, alignItems: 'center' },
-});
+}));

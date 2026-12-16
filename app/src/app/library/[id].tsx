@@ -1,6 +1,6 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NOTE_MAX_CHARS, type LibrarySourceDetail } from '../../api/protocol';
 import { useDevice } from '../../state/device';
@@ -9,13 +9,16 @@ import { plural, relativeTime } from '../../ui/format';
 import { BackIcon } from '../../ui/Icons';
 import { dismissOnScroll, keyboardBehavior } from '../../ui/keyboard';
 import { Button, IconButton, Notice } from '../../ui/kit';
-import { colors, fonts, radius, type } from '../../ui/theme';
+import { fonts, makeStyles, radius, useColors, useType } from '../../ui/theme';
 
 /**
  * One source in the library. `id=new` writes a new note. A note opens in an editor;
  * files and pack documents are shown as read and can be deleted.
  */
 export default function SourceScreen() {
+  const colors = useColors();
+  const styles = useStyles();
+  const type = useType();
   const { ready, saved, client, refresh: refreshDevice } = useDevice();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ id: string }>();
@@ -104,7 +107,7 @@ export default function SourceScreen() {
       </View>
 
       <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 24 }]} keyboardShouldPersistTaps="handled" keyboardDismissMode={dismissOnScroll}>
-        {loading ? <ActivityIndicator color={colors.accent} style={{ marginTop: 40 }} /> : null}
+        {loading ? <ActivityIndicator color={colors.accentText} style={{ marginTop: 40 }} /> : null}
         {error ? <Notice tone="error">{error}</Notice> : null}
         {notice ? <Notice>{notice}</Notice> : null}
 
@@ -161,7 +164,7 @@ export default function SourceScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   fill: { flex: 1, backgroundColor: colors.bg },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
   title: { flex: 1, fontFamily: fonts.semibold, fontSize: 16, color: colors.text, textAlign: 'center' },
@@ -181,4 +184,4 @@ const styles = StyleSheet.create({
   body: { minHeight: 220, lineHeight: 23 },
   reader: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.md, padding: 16 },
   readerText: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22, color: colors.textSecondary },
-});
+}));

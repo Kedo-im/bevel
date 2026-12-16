@@ -1,7 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ActivityIndicator, BackHandler, KeyboardAvoidingView, Linking, Pressable, ScrollView, Share, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
+import { ActivityIndicator, BackHandler, KeyboardAvoidingView, Linking, Pressable, ScrollView, Share, Text, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { AskHandle } from '../../api/client';
 import { BevelError } from '../../api/link';
@@ -26,7 +26,7 @@ import { StepLine, Timeline } from '../../ui/Steps';
 import { bevelNote } from '../../state/progress';
 import { SelectText } from '../../ui/SelectText';
 import { Sheet, type SheetOption } from '../../ui/Sheet';
-import { colors, fonts, radius, type } from '../../ui/theme';
+import { fonts, makeStyles, radius, useColors, useType } from '../../ui/theme';
 
 interface UiMessage {
   key: string;
@@ -117,6 +117,9 @@ let localKey = 0;
 
 /** One conversation. /chat/new?q=… starts a new one with that question. */
 export default function Chat() {
+  const colors = useColors();
+  const styles = useStyles();
+  const type = useType();
   const params = useLocalSearchParams<{ id: string; q?: string }>();
   const { ready, saved, client, info, setStatus } = useDevice();
   const insets = useSafeAreaInsets();
@@ -1021,7 +1024,7 @@ export default function Chat() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode={dismissOnScroll}
       >
-        {loading ? <ActivityIndicator color={colors.accent} style={{ marginTop: 40 }} /> : null}
+        {loading ? <ActivityIndicator color={colors.accentText} style={{ marginTop: 40 }} /> : null}
         {loadError ? <Notice tone="error">{loadError}</Notice> : null}
         {!loading && !messages.length ? (
           <View style={styles.empty}>
@@ -1164,7 +1167,7 @@ export default function Chat() {
           ) : null}
           {adding ? (
             <View style={styles.banner} accessibilityLiveRegion="polite">
-              <ActivityIndicator size="small" color={colors.accent} />
+              <ActivityIndicator size="small" color={colors.accentText} />
               <Text style={styles.bannerText}>{adding.total > 1 ? `Adding ${Math.min(adding.done + 1, adding.total)} of ${adding.total} to your library…` : 'Adding to your library…'}</Text>
             </View>
           ) : toast ? (
@@ -1228,6 +1231,8 @@ interface AnswerActions {
 }
 
 function Answer({ m, selected, inLibraryId, onRetry, actions, look }: { m: UiMessage; selected: boolean; inLibraryId?: string; onRetry?: () => void; actions?: AnswerActions; look?: ReactNode }) {
+  const colors = useColors();
+  const styles = useStyles();
   const [open, setOpen] = useState<number | null>(null);
   // "It isn't in your library" has no sources: the notes it was given aren't about this.
   const absent = !m.web && !m.task && m.text.length < 180 && notInLibrary(m.text);
@@ -1253,7 +1258,7 @@ function Answer({ m, selected, inLibraryId, onRetry, actions, look }: { m: UiMes
         </View>
       ) : m.web && m.web.query ? (
         <View style={styles.webTag}>
-          {m.web.ai ? null : <GlobeIcon size={14} color={colors.accent} />}
+          {m.web.ai ? null : <GlobeIcon size={14} color={colors.accentText} />}
           <Text style={styles.webTagText}>
             {m.web.ai ? 'Worked with Advanced AI' : `From ${m.web.service} · “${m.web.query.length > 120 ? `${m.web.query.slice(0, 117).trimEnd()}…` : m.web.query}”`}
           </Text>
@@ -1331,10 +1336,10 @@ function Answer({ m, selected, inLibraryId, onRetry, actions, look }: { m: UiMes
       {actions ? (
         <View style={styles.actions}>
           <Pressable accessibilityRole="button" accessibilityLabel="Good answer" accessibilityState={{ selected: m.feedback === 'up' }} onPress={actions.up} style={styles.action}>
-            <ThumbIcon color={m.feedback === 'up' ? colors.accent : colors.textMuted} />
+            <ThumbIcon color={m.feedback === 'up' ? colors.accentText : colors.textMuted} />
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="Not a good answer" accessibilityState={{ selected: down }} onPress={actions.down} style={styles.action}>
-            <ThumbIcon down color={down ? colors.accent : colors.textMuted} />
+            <ThumbIcon down color={down ? colors.accentText : colors.textMuted} />
           </Pressable>
           {!offer && actions.further ? (
             <Pressable accessibilityRole="button" accessibilityState={{ disabled: !actions.further.run }} disabled={!actions.further.run} onPress={() => actions.further?.run?.()} style={[styles.action, styles.further, !actions.further.run && { opacity: 0.5 }]}>
@@ -1348,7 +1353,7 @@ function Answer({ m, selected, inLibraryId, onRetry, actions, look }: { m: UiMes
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   fill: { flex: 1, backgroundColor: colors.bg },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.border, minHeight: 56 },
   title: { flex: 1, fontFamily: fonts.semibold, fontSize: 16, color: colors.text, textAlign: 'center' },
@@ -1357,7 +1362,7 @@ const styles = StyleSheet.create({
   titleInButton: { flex: undefined, flexGrow: 0, flexShrink: 1, flexBasis: 'auto' },
   titleCaret: { fontFamily: fonts.medium, fontSize: 13, color: colors.textMuted },
   libraryLine: { fontFamily: fonts.regular, fontSize: 12, color: colors.textMuted, marginTop: 1 },
-  libraryLineAll: { color: colors.accent },
+  libraryLineAll: { color: colors.accentText },
   thread: { padding: 20, gap: 20, flexGrow: 1 },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: 24, paddingVertical: 60 },
   userRow: { alignSelf: 'flex-end', maxWidth: '85%' },
@@ -1365,13 +1370,13 @@ const styles = StyleSheet.create({
   userSelected: { borderColor: colors.accent },
   userText: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 22, color: colors.text },
   answer: { gap: 12, borderLeftWidth: 2, borderLeftColor: 'transparent', paddingLeft: 10, marginLeft: -12 },
-  answerSelected: { borderLeftColor: colors.accent, backgroundColor: 'rgba(240,165,74,0.06)' },
+  answerSelected: { borderLeftColor: colors.accent, backgroundColor: colors.accentWash },
   meta: { fontFamily: fonts.regular, fontSize: 14, color: colors.textMuted },
   sources: { gap: 6, paddingTop: 4 },
   sourceHead: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingBottom: 2 },
   sourceHeadText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.textSecondary },
   source: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 10, gap: 6, minHeight: 44, justifyContent: 'center' },
-  sourceN: { fontFamily: fonts.semibold, color: colors.accent },
+  sourceN: { fontFamily: fonts.semibold, color: colors.accentText },
   sourceTitle: { fontFamily: fonts.medium, fontSize: 14, color: colors.text },
   snippet: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.textSecondary },
   inLibrary: { alignSelf: 'flex-start', minHeight: 24, justifyContent: 'center', marginTop: -6 },
@@ -1379,8 +1384,8 @@ const styles = StyleSheet.create({
   lead: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: colors.textSecondary, borderLeftWidth: 2, borderLeftColor: colors.border, paddingLeft: 10 },
   webTag: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   note: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 24, color: colors.text },
-  webTagText: { flex: 1, fontFamily: fonts.medium, fontSize: 12, color: colors.accent },
-  link: { fontFamily: fonts.medium, fontSize: 14, color: colors.accent, paddingVertical: 8 },
+  webTagText: { flex: 1, fontFamily: fonts.medium, fontSize: 12, color: colors.accentText },
+  link: { fontFamily: fonts.medium, fontSize: 14, color: colors.accentText, paddingVertical: 8 },
   actions: { flexDirection: 'row', alignItems: 'center', marginLeft: -12, marginTop: -4 },
   action: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   further: { flexDirection: 'row', gap: 6, paddingHorizontal: 10 },
@@ -1390,6 +1395,6 @@ const styles = StyleSheet.create({
   queuedText: { fontFamily: fonts.regular, fontSize: 15, color: colors.text },
   banner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, minHeight: 32 },
   bannerText: { fontFamily: fonts.regular, fontSize: 13, color: colors.textSecondary, flexShrink: 1 },
-  undo: { fontFamily: fonts.semibold, fontSize: 13, color: colors.accent },
+  undo: { fontFamily: fonts.semibold, fontSize: 13, color: colors.accentText },
   actionBar: { flexDirection: 'row', gap: 12, paddingHorizontal: 20, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.bg },
-});
+}));

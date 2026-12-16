@@ -1,12 +1,14 @@
 import { useEffect, useRef } from 'react';
-import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Text, View } from 'react-native';
 import Svg, { Defs, Ellipse, LinearGradient, Polygon, RadialGradient, Rect, Stop } from 'react-native-svg';
-import { colors, fonts } from './theme';
+import { fonts, makeStyles, useColors } from './theme';
 
 const MARK = '0,0 74,0 100,26 100,100 0,100';
 
 /** The cut-corner mark. */
-export function BevelMark({ size = 22, color = colors.text }: { size?: number; color?: string }) {
+export function BevelMark({ size = 22, color }: { size?: number; color?: string }) {
+  const colors = useColors();
+  color ??= colors.text;
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Polygon points={MARK} fill={color} />
@@ -16,6 +18,7 @@ export function BevelMark({ size = 22, color = colors.text }: { size?: number; c
 
 /** Mark + "bevel" wordmark, as on the hero board. */
 export function Lockup({ size = 22 }: { size?: number }) {
+  const styles = useStyles();
   return (
     <View style={styles.lockup} accessibilityRole="header" accessibilityLabel="Bevel">
       <BevelMark size={size} />
@@ -31,6 +34,7 @@ const AnimatedEllipse = Animated.createAnimatedComponent(Ellipse);
  * The status light glows when the device is on and pulses while it thinks.
  */
 export function DeviceArt({ width = 80, lit = true, thinking = false }: { width?: number; lit?: boolean; thinking?: boolean }) {
+  const colors = useColors();
   const glow = useRef(new Animated.Value(lit ? 1 : 0.1)).current;
 
   useEffect(() => {
@@ -83,7 +87,7 @@ export function DeviceArt({ width = 80, lit = true, thinking = false }: { width?
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   lockup: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   wordmark: { fontFamily: fonts.display, color: colors.text, lineHeight: undefined, includeFontPadding: false },
-});
+}));

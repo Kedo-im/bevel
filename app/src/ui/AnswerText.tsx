@@ -1,7 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import { Fragment, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { colors, fonts, radius } from './theme';
+import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { fonts, makeStyles, radius, useColors } from './theme';
 
 type Block = { kind: 'p' | 'h'; text: string } | { kind: 'li'; marker: string; text: string; depth: number } | { kind: 'code'; lang: string; text: string };
 
@@ -11,9 +11,10 @@ const INLINE_CODE = /(```[\s\S]*?(?:```|$)|`[^`\n]+`)/;
 
 /** Light Markdown for answers: paragraphs, headings, code, bullet and numbered lists, **bold**, `code`, and [n] citations. */
 export function AnswerText({ text, streaming = false, onCite }: { text: string; streaming?: boolean; onCite?: (n: number) => void }) {
+  const styles = useStyles();
   const blocks = toBlocks(text);
   if (!blocks.length && streaming) {
-    return <Text style={styles.p}>{cursor}</Text>;
+    return <Text style={styles.p}><Cursor /></Text>;
   }
   return (
     <View style={styles.wrap}>
@@ -22,8 +23,8 @@ export function AnswerText({ text, streaming = false, onCite }: { text: string; 
         if (b.kind === 'code') return <CodeBlock key={i} lang={b.lang} text={b.text} />;
         const inline = (
           <>
-            {renderInline(b.text, onCite)}
-            {last && streaming ? cursor : null}
+            {renderInline(b.text, styles, onCite)}
+            {last && streaming ? <Cursor /> : null}
           </>
         );
         return b.kind === 'li' ? (
@@ -42,6 +43,7 @@ export function AnswerText({ text, streaming = false, onCite }: { text: string; 
 }
 
 function CodeBlock({ lang, text }: { lang: string; text: string }) {
+  const styles = useStyles();
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     if (!(await Clipboard.setStringAsync(text).catch(() => false))) return;
@@ -63,7 +65,10 @@ function CodeBlock({ lang, text }: { lang: string; text: string }) {
   );
 }
 
-const cursor = <Text style={{ color: colors.accent }}> ▍</Text>;
+function Cursor() {
+  const colors = useColors();
+  return <Text style={{ color: colors.accentText }}> ▍</Text>;
+}
 
 /** Which source numbers the answer cites, in order of first use. */
 export function citedNumbers(text: string): number[] {
@@ -140,7 +145,7 @@ function splitCites(text: string): string {
   );
 }
 
-function renderInline(text: string, onCite?: (n: number) => void) {
+function renderInline(text: string, styles: ReturnType<typeof useStyles>, onCite?: (n: number) => void) {
   const parts = splitCites(text).split(/(\*\*[^*]+\*\*|`[^`]+`|\[\d{1,2}\])/g).filter(Boolean);
   return parts.map((p, i) => {
     if (p.startsWith('**') && p.endsWith('**')) return <Text key={i} style={styles.bold}>{p.slice(2, -2)}</Text>;
@@ -155,7 +160,7 @@ function renderInline(text: string, onCite?: (n: number) => void) {
   });
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   wrap: { gap: 10 },
   p: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 24, color: colors.text },
   li: { flexDirection: 'row', gap: 8, paddingLeft: 2 },
@@ -164,10 +169,10 @@ const styles = StyleSheet.create({
   blockHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.border },
   blockBody: { padding: 12 },
   lang: { fontFamily: fonts.medium, fontSize: 12, color: colors.textMuted },
-  copy: { fontFamily: fonts.semibold, fontSize: 13, color: colors.accent },
+  copy: { fontFamily: fonts.semibold, fontSize: 13, color: colors.accentText },
   mono: { fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', fontSize: 13, lineHeight: 19, color: colors.text },
   bold: { fontFamily: fonts.semibold },
   code: { fontFamily: fonts.medium, color: colors.accentBright },
   citeLink: { textDecorationLine: 'underline' },
-  cite: { fontFamily: fonts.semibold, fontSize: 13, color: colors.accent },
-});
+  cite: { fontFamily: fonts.semibold, fontSize: 13, color: colors.accentText },
+}));

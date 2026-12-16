@@ -1,14 +1,15 @@
 import * as Linking from 'expo-linking';
 import { useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
 import type { Source } from '../api/protocol';
-import { colors, fonts, radius } from './theme';
+import { fonts, makeStyles, radius } from './theme';
 
 const siteOf = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
 const open = (url: string) => void Linking.openURL(url).catch(() => {});
 
 /** Web pages, kept small: their icons in a row. A tap lists them, and a tap there opens the page. */
 export function WebSources({ sources }: { sources: Source[] }) {
+  const styles = useStyles();
   const [shown, setShown] = useState(false);
   const list = sources.filter((s) => s.url && /^https?:\/\//.test(s.url));
   if (!list.length) return null;
@@ -50,6 +51,7 @@ export function WebSources({ sources }: { sources: Source[] }) {
 
 /** The site's icon, or its first letter. */
 function SiteIcon({ source }: { source: Source }) {
+  const styles = useStyles();
   const [bad, setBad] = useState(false);
   return (
     <View style={styles.icon}>
@@ -62,7 +64,7 @@ function SiteIcon({ source }: { source: Source }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   pill: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingRight: 12 },
   icons: { flexDirection: 'row' },
   icon: { width: 24, height: 24, borderRadius: 12, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.border, borderWidth: 2, borderColor: colors.bg },
@@ -72,4 +74,4 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, borderRadius: radius.sm },
   rowTitle: { flex: 1, fontFamily: fonts.regular, fontSize: 14, color: colors.text },
   rowSite: { maxWidth: 120, fontFamily: fonts.regular, fontSize: 12, color: colors.textMuted },
-});
+}));

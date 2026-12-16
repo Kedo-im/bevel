@@ -1,7 +1,7 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import type { LinkKind } from '../api/protocol';
 import { BluetoothIcon, CableIcon, WifiIcon } from './Icons';
-import { colors, fonts, radius, type } from './theme';
+import { fonts, makeStyles, radius, useColors, useType } from './theme';
 
 const OPTIONS: { kind: LinkKind; label: string; Icon: typeof WifiIcon }[] = [
   { kind: 'wifi', label: 'Wi-Fi', Icon: WifiIcon },
@@ -14,6 +14,9 @@ const OPTIONS: { kind: LinkKind; label: string; Icon: typeof WifiIcon }[] = [
  * Bluetooth are shown, disabled, until the hardware exists.
  */
 export function ConnectionPicker({ active = 'wifi' }: { active?: LinkKind }) {
+  const colors = useColors();
+  const styles = useStyles();
+  const type = useType();
   return (
     <View style={{ gap: 8 }}>
       <View style={styles.group} accessibilityRole="radiogroup" accessibilityLabel="Connection">
@@ -39,9 +42,9 @@ export function ConnectionPicker({ active = 'wifi' }: { active?: LinkKind }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   group: { flexDirection: 'row', gap: 4, padding: 4, backgroundColor: colors.bg, borderRadius: radius.md },
   option: { flex: 1, height: 44, borderRadius: radius.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   on: { backgroundColor: colors.border },
   label: { fontFamily: fonts.medium, fontSize: 14 },
-});
+}));

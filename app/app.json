@@ -6,7 +6,7 @@
     "scheme": "bevel",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "backgroundColor": "#111214",
     "ios": {
       "supportsTablet": false,

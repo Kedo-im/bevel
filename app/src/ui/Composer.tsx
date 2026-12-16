@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native';
+import { Platform, Pressable, Text, TextInput, View, type TextInputInstance } from 'react-native';
 import { SendIcon, StopIcon } from './Icons';
-import { colors, fonts, radius } from './theme';
+import { fonts, makeStyles, radius, useColors } from './theme';
 
 /** "Ask your Bevel…" field with a send button that turns into stop while answering. */
 export function Composer({
@@ -28,6 +28,8 @@ export function Composer({
   focusOn?: number;
   placeholder?: string;
 }) {
+  const colors = useColors();
+  const styles = useStyles();
   const input = useRef<TextInputInstance>(null);
   useEffect(() => {
     if (focusOn) input.current?.focus();
@@ -80,7 +82,7 @@ export function Composer({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   wrap: { gap: 10 },
   label: { fontFamily: fonts.regular, fontSize: 13, color: colors.textMuted },
   field: {
@@ -98,4 +100,4 @@ const styles = StyleSheet.create({
   input: { flex: 1, minHeight: 44, color: colors.text, fontFamily: fonts.regular, fontSize: 16, paddingVertical: 10, maxHeight: 140, textAlignVertical: 'center' },
   send: { width: 44, height: 44, borderRadius: radius.md, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   stop: { backgroundColor: colors.surfaceRaised, borderWidth: 1, borderColor: colors.borderStrong },
-});
+}));
