@@ -14,11 +14,14 @@ import { ChevronRightIcon, LockIcon, SettingsIcon } from '../ui/Icons';
 import { Button, Card, Eyebrow, IconButton, Notice, StatusDot } from '../ui/kit';
 import { fonts, makeStyles, useType } from '../ui/theme';
 import { UpdateCard } from '../ui/UpdateCard';
+import { useWide } from '../ui/Sidebar';
 
 /** Home: the device, its library, updates, recent questions, and the ask field. */
 export default function Home() {
   const styles = useStyles();
   const type = useType();
+  // The desktop's sidebar shows the logo already.
+  const wide = useWide();
   const { ready, saved, info, connection, problem, vaultProblem, finding, searchNote, retry } = useDevice();
   const insets = useSafeAreaInsets();
   const keyboardUp = useKeyboardVisible();
@@ -88,7 +91,7 @@ export default function Home() {
     <KeyboardAvoidingView style={styles.fill} behavior={keyboardBehavior}>
       <ScrollView contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 12 }]} keyboardShouldPersistTaps="handled" keyboardDismissMode={dismissOnScroll}>
         <View style={styles.header}>
-          <Lockup />
+          {wide ? <View /> : <Lockup />}
           <IconButton label="Your Bevel settings" onPress={() => router.push('/device')}>
             <SettingsIcon />
           </IconButton>

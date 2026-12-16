@@ -12,10 +12,12 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { DeviceProvider } from '../state/device';
+import { MainColumn, Sidebar, useWide } from '../ui/Sidebar';
 import { useColors } from '../ui/theme';
 
 export default function RootLayout() {
   const colors = useColors();
+  const wide = useWide();
   // The window behind the screens, seen during transitions and behind the keyboard.
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(colors.bg).catch(() => {});
@@ -26,19 +28,27 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <DeviceProvider>
         <StatusBar style={colors.scheme === 'light' ? 'dark' : 'light'} />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: 'slide_from_right' }}>
-          <Stack.Screen name="index" />
-          <Stack.Screen name="pair" options={{ animation: 'fade' }} />
-          <Stack.Screen name="chat/[id]" />
-          <Stack.Screen name="device" />
-          <Stack.Screen name="history" />
-          <Stack.Screen name="library/index" />
-          <Stack.Screen name="library/[id]" />
-          <Stack.Screen name="vault" />
-          <Stack.Screen name="research" />
-          <Stack.Screen name="reconnect" />
-          <Stack.Screen name="services" />
-        </Stack>
+        {/* One tree for every width, so resizing across the breakpoint keeps the navigation. */}
+        <View style={{ flex: 1, flexDirection: 'row', backgroundColor: colors.bg }}>
+          {wide ? <Sidebar /> : null}
+          <View style={{ flex: 1 }}>
+            <MainColumn>
+              <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: wide ? 'none' : 'slide_from_right' }}>
+                <Stack.Screen name="index" />
+                <Stack.Screen name="pair" options={{ animation: 'fade' }} />
+                <Stack.Screen name="chat/[id]" />
+                <Stack.Screen name="device" />
+                <Stack.Screen name="history" />
+                <Stack.Screen name="library/index" />
+                <Stack.Screen name="library/[id]" />
+                <Stack.Screen name="vault" />
+                <Stack.Screen name="research" />
+                <Stack.Screen name="reconnect" />
+                <Stack.Screen name="services" />
+              </Stack>
+            </MainColumn>
+          </View>
+        </View>
       </DeviceProvider>
     </SafeAreaProvider>
   );

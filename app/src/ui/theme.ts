@@ -32,6 +32,9 @@ export interface Palette {
   noticeBorder: string;
   /** Dims the screen behind a sheet. */
   backdrop: string;
+  /** The desktop sidebar, and a row under the pointer. */
+  sidebar: string;
+  hover: string;
 }
 
 export const dark: Palette = {
@@ -55,6 +58,8 @@ export const dark: Palette = {
   noticeBg: '#1F1A14',
   noticeBorder: '#4A3B26',
   backdrop: 'rgba(0,0,0,0.5)',
+  sidebar: '#0C0D0F',
+  hover: 'rgba(255,255,255,0.04)',
 };
 
 export const light: Palette = {
@@ -78,6 +83,8 @@ export const light: Palette = {
   noticeBg: '#FBF3E7',
   noticeBorder: '#EBCB9E',
   backdrop: 'rgba(20,21,24,0.32)',
+  sidebar: '#EDEBE7',
+  hover: 'rgba(20,21,24,0.04)',
 };
 
 /** The palette for the phone's current setting. Re-renders when it changes. */

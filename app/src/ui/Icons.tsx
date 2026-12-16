@@ -231,3 +231,24 @@ export function CheckIcon({ size = 16, color }: IconProps) {
     </Svg>
   );
 }
+
+export function HomeIcon({ size = 20, color }: IconProps) {
+  const colors = useColors();
+  color ??= colors.text;
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M4 11 12 4.5l8 6.5V20H4z" {...stroke(color)} />
+    </Svg>
+  );
+}
+
+export function ChatsIcon({ size = 20, color }: IconProps) {
+  const colors = useColors();
+  color ??= colors.text;
+  const s = stroke(color);
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d="M4.5 6h15M4.5 12h15M4.5 18h9" {...s} />
+    </Svg>
+  );
+}

@@ -20,3 +20,6 @@ app/android/
 # Bevel Cloud: provider keys, devices and counts
 cloud/.env
 cloud/data/
+
+# Desktop: the web build it serves
+desktop/web/

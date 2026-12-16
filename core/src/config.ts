@@ -69,7 +69,7 @@ const BASE: Omit<CoreConfig, 'chatModel' | 'embedModel'> = {
   topK: 5,
   historyTurns: 4,
   mockDelayMs: 18,
-  corsOrigins: ['http://localhost:8081', 'http://127.0.0.1:8081', 'http://localhost:19006'],
+  corsOrigins: ['http://localhost:8081', 'http://127.0.0.1:8081', 'http://localhost:19006', 'app://bevel'],
   logLevel: 'warn',
 };
 

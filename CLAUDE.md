@@ -8,6 +8,7 @@ This repo holds both halves:
 
 - **`core/`: Bevel Core.** The device software. Today it runs on a test computer (`testMode: true`); later it runs on the device's embedded Linux. It handles pairing, knowledge packs, retrieval, streaming answers, conversations and updates.
 - **`app/`: the Bevel app** (Expo SDK 58, React Native 0.88, Expo Router). It pairs with a Bevel, shows the device and its pack, streams answers with sources, and installs updates.
+- **`desktop/`: Bevel App for the desktop** (Electron). The app's web build served from `app://bevel` in one window; windows 960 or wider get a sidebar and a centred column (`app/src/ui/Sidebar.tsx`), modelled on the website's laptop mockup. Read `desktop/README.md`.
 - **`shared/protocol.ts`:** the contract between them. Read `docs/PROTOCOL.md`.
 - **`cloud/`: Bevel Cloud**, the backend for web search, AI answers, plans and (later) billing, so owners need no API keys. Runs on the founder's Mac on port 7400 for now. Stores counts, never words; no request logging. Read `docs/CLOUD.md`. `shared/cloud.ts` holds its types; Core's side is `core/src/delegate/cloud.ts`.
 - **The website** (bevelcomputer.com) is a separate repo, `Kedo-im/bevelcomputer.com`, at `~/Documents/bevel Website`: static HTML/CSS/JS on GitHub Pages. Its early-access waitlist goes to Firestore (Firebase project `kedo-f2b75`, collection `bevel_waitlist`), not to Bevel Cloud. That project's rules are shared with Kedo and the Beda waitlist: add to them, never replace them. Its Bevel App mockups (light theme, phone and desktop) are the reference for the app's light mode and the desktop app.
@@ -39,6 +40,11 @@ cd cloud
 npm start           # http://127.0.0.1:7400
 npm test            # 15 tests, with a real Core using it (needs core's and shared's node_modules)
 npm run admin       # keys, stripe (test mode only), claims, devices, plans, spend
+
+# Desktop
+cd desktop
+npm run web         # app's web build into desktop/web
+npm start           # the Electron window (npm run dev: on Expo's dev server)
 
 # App
 cd app

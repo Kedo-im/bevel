@@ -1,0 +1,16 @@
+{
+  "name": "bevel-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bevel App for the desktop: the app's web build in an Electron window.",
+  "main": "main.mjs",
+  "type": "module",
+  "scripts": {
+    "web": "node build-web.mjs",
+    "start": "electron .",
+    "dev": "BEVEL_DEV_URL=http://localhost:8081 electron ."
+  },
+  "devDependencies": {
+    "electron": "45.7.0"
+  }
+}
