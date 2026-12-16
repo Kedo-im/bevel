@@ -23,6 +23,10 @@ class CloudError extends Error {
 const MAX_SKEW_MS = 5 * 60_000;
 const PER_MINUTE = 20;
 const JOINS_PER_MINUTE = 10;
+const SIGNUPS_PER_MINUTE = 5;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+/** Plain text of a form field: no control characters, trimmed, at most `max` characters. */
+const field = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, max) : '');
 
 /** No logger, on purpose: request logs are where searches would end up. */
 export async function createCloud(cfg: CloudConfig, db: Db): Promise<FastifyInstance> {
@@ -38,6 +42,16 @@ export async function createCloud(cfg: CloudConfig, db: Db): Promise<FastifyInst
     // The error's own text could quote a request: keep only its kind.
     if (status === 500) console.error(`error: ${err.name}`);
     return reply.code(status).send({ error: { code: status === 500 ? 'unavailable' : 'bad_request', message: status === 500 ? 'Something went wrong. Try again.' : 'That request isn’t valid.' } });
+  });
+  // The website's sign-up form posts from another origin. Only its own pages may read the answers.
+  const origins = new Set(cfg.signupOrigins ?? []);
+  app.addHook('onSend', async (req, reply, payload) => {
+    const origin = String(req.headers.origin ?? '');
+    if (req.url === '/v1/signups' && origins.has(origin)) {
+      reply.header('access-control-allow-origin', origin);
+      reply.header('vary', 'Origin');
+    }
+    return payload;
   });
   app.setNotFoundHandler((_req, reply) => reply.code(404).send({ error: { code: 'bad_request', message: 'Not found.' } }));
 
@@ -241,6 +255,27 @@ export async function createCloud(cfg: CloudConfig, db: Db): Promise<FastifyInst
       console.error(`AI provider ${pick.id}: ${err instanceof DelegateError ? err.message : (err as Error).name}`);
       throw new CloudError('unavailable', 'The AI service isn’t available right now.', 503);
     }
+  });
+
+  // ---- early access, from the website (not a Bevel, so not signed)
+
+  app.options('/v1/signups', async (_req, reply) => {
+    reply.header('access-control-allow-methods', 'POST');
+    reply.header('access-control-allow-headers', 'content-type');
+    reply.header('access-control-max-age', '600');
+    return reply.code(204).send();
+  });
+
+  app.post('/v1/signups', async (req) => {
+    limit(`signup:${req.ip}`, SIGNUPS_PER_MINUTE);
+    const b = json(req.body);
+    // A field people never see. Bots that fill it are told it worked.
+    if (field(b.company, 200)) return { ok: true };
+    const email = field(b.email, 200).toLowerCase();
+    if (!EMAIL.test(email)) throw new CloudError('bad_request', 'Enter a valid email address.', 400);
+    db.addSignup(email, field(b.name, 120), field(b.country, 80));
+    // The same answer whether or not the email was already there.
+    return { ok: true };
   });
 
   app.post('/v1/billing/checkout', async (req) => {

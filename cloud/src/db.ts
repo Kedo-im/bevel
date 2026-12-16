@@ -11,7 +11,10 @@ export interface DeviceRow {
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 export const monthOf = (d = new Date()): string => d.toISOString().slice(0, 7);
 
-/** Devices, plans and counts. There is deliberately no place to put a search or a question. */
+/**
+ * Devices, plans and counts. There is deliberately no place to put a search or a question.
+ * Early-access sign-ups from the website are kept apart and never linked to a device.
+ */
 export class Db {
   readonly db: DatabaseSync;
 
@@ -30,6 +33,7 @@ export class Db {
         status TEXT, ends_at TEXT, renews_at TEXT, checked_at INTEGER NOT NULL DEFAULT 0
       );
       CREATE TABLE IF NOT EXISTS spend (month TEXT NOT NULL, kind TEXT NOT NULL, micros INTEGER NOT NULL, PRIMARY KEY (month, kind));
+      CREATE TABLE IF NOT EXISTS signups (email TEXT PRIMARY KEY, name TEXT NOT NULL, country TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
     `);
   }
 
@@ -143,6 +147,24 @@ export class Db {
     this.db.prepare('INSERT INTO spend (month, kind, micros) VALUES (?, ?, ?) ON CONFLICT DO UPDATE SET micros = MAX(0, micros + excluded.micros)').run(month, kind, micros);
   }
 
+  // ---- early access (the website)
+
+  /** Signing up again with the same email keeps the first date and updates the rest. */
+  addSignup(email: string, name: string, country: string): void {
+    const at = new Date().toISOString();
+    this.db
+      .prepare('INSERT INTO signups (email, name, country, created_at, updated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (email) DO UPDATE SET name = excluded.name, country = excluded.country, updated_at = excluded.updated_at')
+      .run(email, name, country, at, at);
+  }
+
+  signups(): SignupRow[] {
+    return this.db.prepare('SELECT email, name, country, created_at AS created FROM signups ORDER BY created_at').all() as never;
+  }
+
+  deleteSignup(email: string): boolean {
+    return Number(this.db.prepare('DELETE FROM signups WHERE email = ?').run(email.trim().toLowerCase()).changes) === 1;
+  }
+
   summary(): { id: string; plan: string; until: string | null; created: string; revoked: number; search: number; ai: number }[] {
     return this.db
       .prepare(
@@ -153,6 +175,13 @@ export class Db {
       )
       .all(monthOf()) as never;
   }
+}
+
+export interface SignupRow {
+  email: string;
+  name: string;
+  country: string;
+  created: string;
 }
 
 export interface BillingRow {

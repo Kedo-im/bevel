@@ -14,6 +14,8 @@ export interface CloudConfig {
   budget: { search: number; ai: number };
   /** Stripe, test mode only (docs/CLOUD.md). */
   stripe?: { key: string; price: string; url?: string } | null;
+  /** Web pages that may send early-access sign-ups here (CORS). */
+  signupOrigins?: string[];
   /** Only for tests: other addresses for the providers. */
   urls?: Partial<Record<KeyName, string>>;
 }
@@ -52,5 +54,10 @@ export function loadConfig(): CloudConfig {
     // Search stays inside Brave's free credit by default.
     stripe: e.STRIPE_TEST_KEY && isTestKey(e.STRIPE_TEST_KEY) && e.STRIPE_PRICE ? { key: e.STRIPE_TEST_KEY, price: e.STRIPE_PRICE } : null,
     budget: { search: dollars(e.BUDGET_SEARCH, 4.5), ai: dollars(e.BUDGET_AI, 5) },
+    // The website, and a local preview of it (python3 -m http.server 8080).
+    signupOrigins: (e.SIGNUP_ORIGINS ?? 'https://bevelcomputer.com,https://www.bevelcomputer.com,http://localhost:8080,http://127.0.0.1:8080')
+      .split(',')
+      .map((o) => o.trim())
+      .filter(Boolean),
   };
 }
