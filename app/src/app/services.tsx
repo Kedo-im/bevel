@@ -93,7 +93,7 @@ export default function Services() {
         <View style={{ width: 44 }} />
       </View>
       <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 32 }]} keyboardShouldPersistTaps="handled" keyboardDismissMode={dismissOnScroll}>
-        <Text style={type.small}>When your library or your Bevel’s own model isn’t enough, Bevel can search the web or ask an advanced AI model. It shares only the passages of your notes that a request needs, with names hidden.</Text>
+        <Text style={type.small}>When My Data or your Bevel’s own model isn’t enough, Bevel can search the web or ask an advanced AI model. It shares only the passages of your notes that a request needs, with names hidden.</Text>
         {plan?.joined || plan?.reachable ? <PlanCard plan={plan} /> : null}
         {plan?.joined ? (
           <Text style={type.small}>{list?.find((s) => s.id === 'bevel-search')?.privacy}</Text>
@@ -108,7 +108,7 @@ export default function Services() {
         ) : null}
         <Button label={advanced ? 'Hide advanced' : 'Advanced: use your own keys'} variant="ghost" onPress={() => setAdvanced(!advanced)} />
         {advanced ? <Text style={type.small}>Your own keys go straight to the provider, not through Bevel, and are used instead of Bevel’s. AI models cost a little each time, so the price shows before you choose.</Text> : null}
-        {advanced && locked ? <Notice>Turn on Library protection in Settings first, so keys are kept encrypted.</Notice> : null}
+        {advanced && locked ? <Notice>Turn on Data protection in Settings first, so keys are kept encrypted.</Notice> : null}
         {error && !editing ? <Notice tone="error">{error}</Notice> : null}
         {!list && !error ? <ActivityIndicator color={colors.accentText} style={{ marginTop: 30 }} /> : null}
         {(advanced ? (list ?? []) : []).filter((s) => s.keyUrl).map((s) => (
@@ -173,7 +173,7 @@ function PlanCard({ plan }: { plan: PlanInfo }) {
     return (
       <Card>
         <StatusLine icon={<GlobeIcon size={20} color={colors.textMuted} />} title="Bevel’s service">
-          Can’t be reached right now. Your library, your Bevel’s own model and Wikipedia still work.
+          Can’t be reached right now. My Data, your Bevel’s own model and Wikipedia still work.
         </StatusLine>
       </Card>
     );

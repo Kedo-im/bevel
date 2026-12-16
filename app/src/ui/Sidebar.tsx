@@ -23,7 +23,7 @@ type Press = PressableStateCallbackType & { hovered?: boolean };
 const NAV = [
   { href: '/', label: 'Home', icon: HomeIcon, match: (p: string) => p === '/' },
   { href: '/history', label: 'Chats', icon: ChatsIcon, match: (p: string) => p === '/history' },
-  { href: '/library', label: 'Library', icon: LibraryIcon, match: (p: string) => p.startsWith('/library') },
+  { href: '/library', label: 'My Data', icon: LibraryIcon, match: (p: string) => p.startsWith('/library') },
   { href: '/device', label: 'Settings', icon: SettingsIcon, match: (p: string) => ['/device', '/services', '/vault', '/plus', '/reconnect'].includes(p) },
 ] as const;
 

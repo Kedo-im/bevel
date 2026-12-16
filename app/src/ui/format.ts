@@ -21,5 +21,5 @@ export function plural(n: number, word: string): string {
 
 /** The small library marker in conversation lists. */
 export function libraryMark(status: 'none' | 'some' | 'all' | undefined): string {
-  return status === 'all' ? ' · ✓ In library' : status === 'some' ? ' · Partly in library' : '';
+  return status === 'all' ? ' · ✓ In My Data' : status === 'some' ? ' · Partly in My Data' : '';
 }

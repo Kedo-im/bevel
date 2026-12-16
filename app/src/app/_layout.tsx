@@ -41,6 +41,8 @@ export default function RootLayout() {
                 <Stack.Screen name="history" />
                 <Stack.Screen name="library/index" />
                 <Stack.Screen name="library/[id]" />
+                <Stack.Screen name="library/category/[category]" />
+                <Stack.Screen name="library/sort" />
                 <Stack.Screen name="vault" />
                 <Stack.Screen name="research" />
                 <Stack.Screen name="reconnect" />

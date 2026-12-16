@@ -12,7 +12,7 @@ export function bevelNote(facts: BriefFact[], told: { question: string; text: st
   if (first && first.length <= 200) parts.push(`From your notes: “${first.replace(/[.!?]$/, '')}.”`);
   if (notes.length) parts.push(`I’m using ${notes.length === 1 ? 'your note' : 'your notes'} ${notes.length > 3 ? `${notes.slice(0, 3).map((n) => `“${n}”`).join(', ')} and ${notes.length - 3} more` : list(notes.map((n) => `“${n}”`))}${told.length ? ', and what you told me' : ''}.`);
   else if (told.length) parts.push('I’m using what you told me.');
-  else parts.push('Your library doesn’t say much about this, so I’ll note any assumptions.');
+  else parts.push('My Data doesn’t say much about this, so I’ll note any assumptions.');
   if (privateLeftOut) parts.push('I left your private notes out.');
   parts.push(`Now I’m asking Advanced AI to ${next}, with your names kept private.`);
   return parts.join(' ');

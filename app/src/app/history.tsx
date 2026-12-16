@@ -60,7 +60,7 @@ export default function History() {
   const loose = list?.filter(canDelete) ?? [];
   const removeLoose = async () => {
     const n = loose.length;
-    if (!n || !(await confirm(`Delete ${plural(n, 'chat')}?`, 'Every chat with nothing in your library is deleted from this phone. Chats you added to your library stay. This can’t be undone.', 'Delete'))) return;
+    if (!n || !(await confirm(`Delete ${plural(n, 'chat')}?`, 'Every chat with nothing in My Data is deleted from this phone. Chats you added to My Data stay. This can’t be undone.', 'Delete'))) return;
     setDeleting('all');
     try {
       for (const c of loose) await deleteConversation(c.id);
@@ -108,7 +108,7 @@ export default function History() {
         {list && !list.length ? (
           <View style={styles.empty}>
             <BevelMark size={28} color={colors.textMuted} />
-            <Text style={[type.small, { textAlign: 'center' }]}>No conversations yet. Your conversations are kept on this phone. To keep something on your Bevel, tap “Add to library” under an answer.</Text>
+            <Text style={[type.small, { textAlign: 'center' }]}>No conversations yet. Your conversations are kept on this phone. To keep something on your Bevel, tap “Add to My Data” under an answer.</Text>
           </View>
         ) : null}
         {list?.length ? (
@@ -142,8 +142,8 @@ export default function History() {
             ))}
           </Card>
         ) : null}
-        {loose.length > 1 ? <Button label={deleting === 'all' ? 'Deleting…' : `Delete ${plural(loose.length, 'chat')} not in your library`} variant="danger" loading={deleting === 'all'} onPress={() => void removeLoose()} /> : null}
-        {list?.some((c) => !canDelete(c)) ? <Text style={[type.small, { textAlign: 'center', color: colors.textMuted }]}>Chats with something in your library can’t be deleted. Remove it from your library first.</Text> : null}
+        {loose.length > 1 ? <Button label={deleting === 'all' ? 'Deleting…' : `Delete ${plural(loose.length, 'chat')} not in My Data`} variant="danger" loading={deleting === 'all'} onPress={() => void removeLoose()} /> : null}
+        {list?.some((c) => !canDelete(c)) ? <Text style={[type.small, { textAlign: 'center', color: colors.textMuted }]}>Chats with something in My Data can’t be deleted. Remove it from My Data first.</Text> : null}
         {list && list.length >= 50 ? <Text style={[type.small, { textAlign: 'center', color: colors.textMuted }]}>Showing your 50 most recent conversations.</Text> : null}
       </ScrollView>
     </View>

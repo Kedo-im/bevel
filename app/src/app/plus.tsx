@@ -72,7 +72,7 @@ export default function Plus() {
       </View>
       <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 24 }]}>
         <Text style={styles.lead}>{has ? 'You have Bevel Plus.' : params.for === 'web' ? 'More web searches, with Bevel Plus' : 'Advanced AI models, with Bevel Plus'}</Text>
-        <Text style={type.small}>For questions, writing, plans and code that need more than your Bevel’s own model. Your library stays on your Bevel.</Text>
+        <Text style={type.small}>For questions, writing, plans and code that need more than your Bevel’s own model. My Data stays on your Bevel.</Text>
         <Card>
           <Line title="Advanced AI answers" detail="Bevel gets help from OpenAI or Claude, using what it knows about you without saying who you are" />
           <Line title="More web searches" detail="Ten times what’s included" />
@@ -80,7 +80,7 @@ export default function Plus() {
         </Card>
         <Card>
           <Text style={styles.cardTitle}>What leaves your Bevel</Text>
-          <Text style={type.small}>Your request, and only the passages of your notes it needs, with names hidden. Health, money and family notes only if you say so. You can open any answer to see what was shared. It all passes through Bevel’s server, which counts them and keeps none, to the provider that answers. The rest of your library and chats stay on your Bevel and phone.</Text>
+          <Text style={type.small}>Your request, and only the passages of your notes it needs, with names hidden. Health, money and family notes only if you say so. You can open any answer to see what was shared. It all passes through Bevel’s server, which counts them and keeps none, to the provider that answers. The rest of My Data and chats stay on your Bevel and phone.</Text>
         </Card>
         {!has && b?.price ? (
           <Text style={styles.price}>

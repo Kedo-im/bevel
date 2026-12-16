@@ -1,19 +1,23 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { NOTE_MAX_CHARS, type LibrarySourceDetail } from '../../api/protocol';
+import { NOTE_MAX_CHARS, type DataCategory, type LibrarySourceDetail } from '../../api/protocol';
 import { useDevice } from '../../state/device';
+import { categoryInfo, hiddenOnScreen, isCategoryId, PLACEABLE } from '../../ui/categories';
 import { confirm } from '../../ui/confirm';
 import { plural, relativeTime } from '../../ui/format';
-import { BackIcon } from '../../ui/Icons';
+import { BackIcon, ChevronRightIcon, LockIcon } from '../../ui/Icons';
 import { dismissOnScroll, keyboardBehavior } from '../../ui/keyboard';
-import { Button, IconButton, Notice } from '../../ui/kit';
+import { Button, Card, IconButton, Notice } from '../../ui/kit';
+import { Sheet } from '../../ui/Sheet';
 import { fonts, makeStyles, radius, useColors, useType } from '../../ui/theme';
 
 /**
- * One source in the library. `id=new` writes a new note. A note opens in an editor;
- * files and pack documents are shown as read and can be deleted.
+ * One item in My Data. `id=new` writes a new note (in `category`, or Knowledge). A note opens
+ * in an editor; files and pack documents are shown as read and can be deleted. Any item can move
+ * to another category. Text from a private category (Identity, Money, Health) stays covered
+ * until the owner taps.
  */
 export default function SourceScreen() {
   const colors = useColors();
@@ -21,7 +25,7 @@ export default function SourceScreen() {
   const type = useType();
   const { ready, saved, client, refresh: refreshDevice } = useDevice();
   const insets = useSafeAreaInsets();
-  const params = useLocalSearchParams<{ id: string }>();
+  const params = useLocalSearchParams<{ id: string; category?: string }>();
   const isNew = params.id === 'new';
   const [source, setSource] = useState<LibrarySourceDetail | null>(null);
   const [loading, setLoading] = useState(!isNew);
@@ -31,6 +35,10 @@ export default function SourceScreen() {
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [newCategory, setNewCategory] = useState<DataCategory>(isCategoryId(params.category) ? params.category : 'knowledge');
+  const [choosing, setChoosing] = useState(false);
+  const [moving, setMoving] = useState(false);
+  const [revealed, setRevealed] = useState(false);
 
   useEffect(() => {
     if (!client || isNew) return;
@@ -56,6 +64,26 @@ export default function SourceScreen() {
   if (!saved) return <Redirect href="/pair" />;
 
   const editing = isNew || !!source?.editable;
+  const category: DataCategory = isNew ? newCategory : (source?.category ?? 'knowledge');
+  const info = categoryInfo(category);
+  const covered = !isNew && !!source && hiddenOnScreen(category) && !revealed;
+
+  const choose = async (to: DataCategory) => {
+    if (isNew) return setNewCategory(to);
+    if (!client || !source || to === source.category) return;
+    setMoving(true);
+    setError(null);
+    try {
+      const moved = await client.moveSource(source.id, to);
+      setSource({ ...source, category: moved.category });
+      setNotice(`Moved to ${categoryInfo(moved.category).name}.`);
+      refreshDevice();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Couldn’t move it.');
+    } finally {
+      setMoving(false);
+    }
+  };
   const changed = isNew ? !!text.trim() : !!source && (title.trim() !== source.title || text.trim() !== source.text);
   const back = () => (router.canGoBack() ? router.back() : router.replace('/library'));
 
@@ -65,7 +93,7 @@ export default function SourceScreen() {
     setError(null);
     try {
       const note = { title: title.trim() || undefined, text };
-      const res = isNew ? await client.addNote(note) : await client.updateNote(params.id, note);
+      const res = isNew ? await client.addNote({ ...note, category: newCategory }) : await client.updateNote(params.id, note);
       refreshDevice();
       if (res.warning) {
         setNotice(res.warning);
@@ -111,7 +139,33 @@ export default function SourceScreen() {
         {error ? <Notice tone="error">{error}</Notice> : null}
         {notice ? <Notice>{notice}</Notice> : null}
 
-        {!loading && editing ? (
+        {!loading && (isNew || source) ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Category: ${info.name}. Change`}
+            onPress={() => setChoosing(true)}
+            disabled={moving}
+            style={({ pressed }) => [styles.category, pressed && { opacity: 0.7 }]}
+          >
+            <Text style={[type.small, { flex: 1 }]}>
+              {isNew ? 'Saving in ' : 'In '}
+              <Text style={{ color: colors.text, fontFamily: fonts.medium }}>{info.name}</Text>
+              {info.privacy === 'sensitive' ? ' · private' : ''}
+            </Text>
+            {moving ? <ActivityIndicator color={colors.textMuted} /> : <Text style={[type.small, { color: colors.accentText }]}>{isNew ? 'Change' : 'Move'}</Text>}
+            {moving ? null : <ChevronRightIcon size={16} color={colors.accentText} />}
+          </Pressable>
+        ) : null}
+
+        {covered ? (
+          <Card style={styles.cover}>
+            <LockIcon size={20} color={colors.textSecondary} />
+            <Text style={[type.small, { textAlign: 'center' }]}>{info.name} is private, so its text stays hidden until you choose to see it.</Text>
+            <Button label="Show" variant="secondary" onPress={() => setRevealed(true)} />
+          </Card>
+        ) : null}
+
+        {!loading && editing && !covered ? (
           <>
             <TextInput
               value={title}
@@ -142,7 +196,7 @@ export default function SourceScreen() {
           </>
         ) : null}
 
-        {!loading && source && !editing ? (
+        {!loading && source && !editing && !covered ? (
           <>
             <View style={{ gap: 4 }}>
               <Text style={type.heading}>{source.title}</Text>
@@ -160,6 +214,12 @@ export default function SourceScreen() {
 
         {source ? <Button label="Delete" variant="danger" loading={deleting} onPress={() => void remove()} /> : null}
       </ScrollView>
+      <Sheet
+        visible={choosing}
+        title={isNew ? 'Save this note in' : `Move “${source?.title ?? ''}” to`}
+        onClose={() => setChoosing(false)}
+        options={PLACEABLE.filter((c) => c.id !== category).map((c) => ({ label: c.name, detail: c.privacy === 'sensitive' ? 'Private' : undefined, onPress: () => void choose(c.id) }))}
+      />
     </KeyboardAvoidingView>
   );
 }
@@ -182,6 +242,8 @@ const useStyles = makeStyles((colors) => ({
   },
   titleInput: { minHeight: 52, fontFamily: fonts.medium },
   body: { minHeight: 220, lineHeight: 23 },
+  category: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 10, paddingHorizontal: 14, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
+  cover: { alignItems: 'center', gap: 12, paddingVertical: 28 },
   reader: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.md, padding: 16 },
   readerText: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22, color: colors.textSecondary },
 }));

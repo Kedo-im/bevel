@@ -125,7 +125,7 @@ export default function DeviceScreen() {
   };
 
   const forgetDevice = async () => {
-    if (!(await confirm('Forget this Bevel?', `This phone will be unpaired. Your conversations stay on this phone and your library stays on the Bevel.${info && info.vault !== 'off' ? ' This phone’s unlock key is erased too. If the Bevel restarts before you pair again, only your recovery key or another paired phone can open the library.' : ''}`, 'Forget'))) return;
+    if (!(await confirm('Forget this Bevel?', `This phone will be unpaired. Your conversations stay on this phone and My Data stays on the Bevel.${info && info.vault !== 'off' ? ' This phone’s unlock key is erased too. If the Bevel restarts before you pair again, only your recovery key or another paired phone can open the library.' : ''}`, 'Forget'))) return;
     setLeaving(true);
     await forget({ unpairOnDevice: true });
     router.replace('/pair');
@@ -178,7 +178,7 @@ export default function DeviceScreen() {
         </Card>
 
         <Card>
-          <Eyebrow>Library protection</Eyebrow>
+          <Eyebrow>Data protection</Eyebrow>
           {!info ? (
             <StatusLine icon={<LockIcon size={20} color={colors.textMuted} />} title="Not known yet">
               Shown once your Bevel connects.
@@ -186,10 +186,10 @@ export default function DeviceScreen() {
           ) : info.vault === 'off' ? (
             <>
               <StatusLine icon={<LockIcon size={20} color={colors.textMuted} />} title="Off">
-                Encrypt your library, so your Bevel can’t be read without your phone or recovery key.
+                Encrypt My Data, so your Bevel can’t be read without your phone or recovery key.
               </StatusLine>
               {saved.key ? (
-                <Button label="Protect my library" onPress={() => router.push({ pathname: '/vault', params: { mode: 'setup' } })} />
+                <Button label="Protect My Data" onPress={() => router.push({ pathname: '/vault', params: { mode: 'setup' } })} />
               ) : (
                 <Notice>Pair this phone again first, to use the encrypted link.</Notice>
               )}
@@ -200,7 +200,7 @@ export default function DeviceScreen() {
           ) : (
             <>
               <StatusLine icon={<LockIcon size={20} color={colors.accentText} />} title={info.vault === 'locked' ? 'Locked' : 'On'} active>
-                {info.vault === 'locked' ? 'Encrypted, and waiting to be unlocked.' : 'Your library is encrypted. Your phone unlocks it after a restart.'}
+                {info.vault === 'locked' ? 'Encrypted, and waiting to be unlocked.' : 'My Data is encrypted. Your phone unlocks it after a restart.'}
               </StatusLine>
               {info.vault === 'locked' ? (
                 <Button label="Enter recovery key" variant="secondary" onPress={() => router.push({ pathname: '/vault', params: { mode: 'recover' } })} />
@@ -208,7 +208,7 @@ export default function DeviceScreen() {
                 <View style={styles.backup}>
                   <Text style={styles.phoneName}>Backup</Text>
                   <Text style={type.small}>Opens only with your recovery key, so any cloud folder is safe. Keep the key somewhere else.</Text>
-                  <Button label="Back up library" variant="secondary" loading={backingUp} onPress={() => void backUp()} />
+                  <Button label="Back up My Data" variant="secondary" loading={backingUp} onPress={() => void backUp()} />
                   {backupNote?.error ? <Notice tone="error">{backupNote.text}</Notice> : backupNote ? <Text style={[type.small, { textAlign: 'center' }]}>{backupNote.text}</Text> : null}
                 </View>
               )}
@@ -219,7 +219,7 @@ export default function DeviceScreen() {
         <Card>
           <Eyebrow>Your plan</Eyebrow>
           <StatusLine icon={<GlobeIcon size={20} color={account ? colors.accentText : colors.textMuted} />} title={account ? (account.plan === 'plus' ? 'Bevel Plus' : 'Included with your Bevel') : 'On your Bevel only'} active={!!account}>
-            {account ? (account.plan === 'plus' ? 'Advanced AI and web search, for when your library isn’t enough.' : 'Web search, for when your library isn’t enough. Bevel Plus adds Advanced AI.') : 'Shown once Bevel’s service can be reached.'}
+            {account ? (account.plan === 'plus' ? 'Advanced AI and web search, for when My Data isn’t enough.' : 'Web search, for when My Data isn’t enough. Bevel Plus adds Advanced AI.') : 'Shown once Bevel’s service can be reached.'}
           </StatusLine>
           <Button label="See your plan" variant="secondary" onPress={() => router.push('/services')} />
         </Card>
@@ -234,13 +234,13 @@ export default function DeviceScreen() {
         </Card>
 
         <Card>
-          <Eyebrow>Library</Eyebrow>
+          <Eyebrow>My Data</Eyebrow>
           <Row label="Contents" value={info && info.vault !== 'locked' ? `${plural(info.library.sources, 'source')}, ${plural(info.library.excerpts, 'excerpt')}` : '—'} />
           <Row label="Search" value={info ? (info.library.searchMode === 'vector' ? 'Meaning + keywords' : 'Keywords') : '—'} />
           {p ? <Row label="Added collection" value={`${p.name} ${p.version}, ${plural(p.documents, 'document')}`} /> : null}
           {p ? <Button label={`Remove ${p.name}`} variant="ghost" loading={removing} onPress={() => void removeCollection()} /> : null}
           {removeError ? <Notice tone="error">{removeError}</Notice> : null}
-          <Button label="Open library" variant="secondary" onPress={() => router.push('/library')} />
+          <Button label="Open My Data" variant="secondary" onPress={() => router.push('/library')} />
         </Card>
 
         {info?.testMode ? (

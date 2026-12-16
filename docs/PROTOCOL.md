@@ -43,6 +43,8 @@ All bodies are JSON. Errors are `{ "error": { "code", "message" } }` with the st
 | `GET /v1/library` | Yes | `LibraryList`: every source (the owner's notes and files, then the pack's documents), the totals, and every My Data category with its count |
 | `GET /v1/library/sources/:id` | Yes | `LibrarySourceDetail`, with the full text |
 | `PATCH /v1/library/sources/:id` | Yes | `SourceChange` (`{ category }`) → `LibrarySource`. Moves a source to another category; `passwords` and unknown ids give `bad_request` |
+| `GET /v1/library/suggestions` | Yes | `CategorySuggestions`: the owner's notes and files still in Knowledge that seem to belong in another category, found by fixed words (at least two different ones), never the model. Packs, web pages and dismissed sources are left out |
+| `POST /v1/library/suggestions/dismiss` | Yes | `SuggestionDismiss` (`sourceIds`) → 204. "Keep in Knowledge": not suggested again. Kept in the library's `meta` |
 | `DELETE /v1/library/sources/:id` | Yes | 204. Removes the source, its excerpts and vectors, and an uploaded file's copy on the device |
 | `POST /v1/library/notes` | Yes | `NoteInput` → 201 `LibraryAddResult`. Up to 100,000 characters |
 | `PUT /v1/library/notes/:id` | Yes | `NoteInput` → `LibraryAddResult`. Notes only; other sources give `bad_request` |

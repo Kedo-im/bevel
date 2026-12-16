@@ -3,6 +3,8 @@ import type {
   DataCategory,
   LibrarySource,
   SourceChange,
+  CategorySuggestions,
+  SuggestionDismiss,
   Conversation,
   ConversationSummary,
   DeviceInfo,
@@ -197,6 +199,16 @@ export class BevelClient {
   /** Uploads a file: `data` is its contents, base64-encoded. Reading and embedding can take a while. */
   addFile(name: string, data: string, category?: DataCategory): Promise<LibraryAddResult> {
     return this.link.request('POST', '/v1/library/files', { name, data, ...(category ? { category } : {}) } satisfies FileUpload, { timeoutMs: 5 * 60_000 });
+  }
+
+  /** "Sort your data": sources in Knowledge that seem to belong elsewhere. */
+  categorySuggestions(): Promise<CategorySuggestions> {
+    return this.link.request('GET', '/v1/library/suggestions');
+  }
+
+  /** "Keep in Knowledge": not suggested again. */
+  dismissSuggestions(sourceIds: string[]): Promise<void> {
+    return this.link.request('POST', '/v1/library/suggestions/dismiss', { sourceIds } satisfies SuggestionDismiss);
   }
 
   /** Moves a source to another My Data category. */

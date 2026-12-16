@@ -67,7 +67,7 @@ export default function Home() {
 
   const pack = info?.pack ?? null;
   const sources = info?.library.sources ?? 0;
-  const libraryHeading = sources ? `${plural(sources, 'source')} · ${plural(info?.library.excerpts ?? 0, 'excerpt')}` : 'Your library is empty';
+  const libraryHeading = sources ? `${plural(sources, 'item')} · ${plural(info?.library.excerpts ?? 0, 'excerpt')}` : 'My Data is empty';
   const online = connection === 'online';
   const thinking = online && info?.status === 'thinking';
   const statusText = online
@@ -133,13 +133,13 @@ export default function Home() {
           <Card>
             <Eyebrow>Locked</Eyebrow>
             <Text style={type.heading}>{vaultProblem ? 'Your Bevel is locked' : 'Unlocking…'}</Text>
-            <Text style={type.small}>{vaultProblem ?? 'Your library is encrypted. This phone is unlocking it.'}</Text>
+            <Text style={type.small}>{vaultProblem ?? 'My Data is encrypted. This phone is unlocking it.'}</Text>
             {vaultProblem ? <Button label="Enter recovery key" variant="secondary" onPress={() => router.push({ pathname: '/vault', params: { mode: 'recover' } })} /> : null}
           </Card>
         ) : null}
 
         <Card>
-          <Eyebrow>Library</Eyebrow>
+          <Eyebrow>My Data</Eyebrow>
           <Text style={type.heading}>{libraryHeading}</Text>
           {sources ? (
             <View style={styles.inline}>
@@ -149,9 +149,9 @@ export default function Home() {
           ) : (
             <Text style={type.small}>Add notes and files, and Bevel answers from them. Everything stays on your Bevel.</Text>
           )}
-          <Button label={sources ? 'Open library' : 'Add to your library'} variant="secondary" onPress={() => router.push('/library')} />
+          <Button label={sources ? 'Open My Data' : 'Add to My Data'} variant="secondary" onPress={() => router.push('/library')} />
           {info?.recording ? <Notice>Test recording is on. What you ask and what Bevel does is saved, not encrypted, on your test computer. Turn it off in Settings.</Notice> : null}
-          {info?.model.provider === 'mock' ? <Notice>Demo mode: no AI model is running, so answers quote your library directly.</Notice> : null}
+          {info?.model.provider === 'mock' ? <Notice>Demo mode: no AI model is running, so answers quote My Data directly.</Notice> : null}
           {info && !info.model.ready ? <Notice>{info.model.detail ?? 'The AI model isn’t ready yet.'}</Notice> : null}
         </Card>
 
@@ -215,7 +215,7 @@ export default function Home() {
                           await deleteConversation(held.id);
                         }, 350),
                     }
-                  : { label: 'In your library', detail: 'Remove it from your library to delete this chat', onPress: () => router.push({ pathname: '/chat/[id]', params: { id: held.id } }) },
+                  : { label: 'In My Data', detail: 'Remove it from My Data to delete this chat', onPress: () => router.push({ pathname: '/chat/[id]', params: { id: held.id } }) },
                 { label: 'See all chats', onPress: () => router.push('/history') },
               ]
             : []

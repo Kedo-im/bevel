@@ -109,6 +109,14 @@ Steps 1 and 2 are about a week of work together and change nothing for the owner
 - **The encrypted library and new columns:** its log doesn't record a new column, so an old snapshot plus changes made after the column could not be replayed, and those changes would be lost. When opening adds a column (`Library.migrated`), Core writes a new snapshot at once (`useSealed`). A test shows the loss without it.
 - Tests: `core/test/mydata.test.ts`.
 
+## Step 2, as built (16 Dec 2026)
+
+- **My Data** replaces Library in the app and the desktop sidebar (`app/src/app/library/index.tsx`): the categories as tiles (two columns, three on the desktop) with what each holds, a lock on private ones and Passwords marked as coming. New note; Add a file asks which category.
+- **A category** (`library/category/[category].tsx`): what it holds, what may leave the Bevel, its items, and adding straight into it.
+- **An item** (`library/[id].tsx`) shows its category and moves to another. From Identity, Money or Health its text is covered until the owner taps Show. A new note opened from a category is saved there.
+- **Sort your data** (`library/sort.tsx`, `core/src/knowledge/sort.ts`): notes and files in Knowledge that look like they belong elsewhere, by fixed words. Move, Move all, or Keep in Knowledge (not suggested again). On the personal sample library it finds the finances and health notes and nothing else.
+- The routes stay `/library` so links and saved notes keep working; only the words changed. Core's own messages and the model's prompt still say "library" (the chat's "Look further" offer matches the model's "isn't in your library").
+
 ## The password manager
 
 The website promises "Passwords never leave Bevel. Leo signs you in without sending it." The aim: an AI agent or app that needs to sign in never gets the password; Bevel signs in, and passwords are changed regularly.

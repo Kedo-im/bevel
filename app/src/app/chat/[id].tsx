@@ -52,7 +52,7 @@ const questionBefore = (all: { role: string; text: string }[], i: number): strin
   return undefined;
 };
 
-/** "It isn't in your library": the moment to offer looking further. */
+/** "It isn't in your library" (the model's words): the moment to offer looking further. */
 const notInLibrary = (text: string) => /\b(isn['’]t|not|don['’]t have)\b[^.]{0,60}\b(library|knowledge pack)\b/i.test(text) || /^[^.]{0,60}\b(don['’]t|do not) have (any |enough |your )?(information|details|notes)\b/i.test(text) || /^[^.]{0,60}\b(doesn['’]t|does not|don['’]t|do not) (contain|cover|include|have)\b[^.]{0,60}\b(library|information)\b/i.test(text);
 
 const fromLocal = (m: LocalMessage, i: number, all: LocalMessage[]): UiMessage => ({
@@ -400,7 +400,7 @@ export default function Chat() {
   if (!ready) return <View style={styles.fill} />;
   if (!saved) return <Redirect href="/pair" />;
 
-  const intro = 'Ask about anything in your library, or have Bevel write, plan or code something.';
+  const intro = 'Ask about anything in My Data, or have Bevel write, plan or code something.';
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const pairs = pairsOf(messages);
   const status = libraryStatus({ messages: messages.map(toLocal), savedSourceId: chatSavedId });
@@ -461,13 +461,13 @@ export default function Chat() {
         setAdding({ done: added.length, total: list.length });
       }
     } catch (err) {
-      showToast({ text: err instanceof Error ? err.message : 'Couldn’t add to your library.', error: true });
+      showToast({ text: err instanceof Error ? err.message : 'Couldn’t add to My Data.', error: true });
     } finally {
       setAdding(null);
     }
     if (!added.length) return;
     showToast({
-      text: added.length === 1 ? 'Added to your library' : `Added ${added.length} to your library`,
+      text: added.length === 1 ? 'Added to My Data' : `Added ${added.length} to My Data`,
       undo: () => void undoAdd(added),
     });
   };
@@ -489,7 +489,7 @@ export default function Chat() {
   const deletePairs = async (list: Pair[]) => {
     const n = list.length;
     const what = n === 1 && !list[0].question ? 'this answer' : `${plural(n, 'question')} and ${n === 1 ? 'its answer' : 'their answers'}`;
-    if (!(await confirm(`Delete ${what}?`, 'They’re deleted from this chat on your phone. Anything already in your library stays there.', 'Delete'))) return;
+    if (!(await confirm(`Delete ${what}?`, 'They’re deleted from this chat on your phone. Anything already in My Data stays there.', 'Delete'))) return;
     const gone = new Set(list.flatMap((p) => [p.key, ...(p.question ? [p.question.key] : [])]));
     const rest = messages.filter((m) => !gone.has(m.key));
     if (editing && gone.has(editing)) stopEdit();
@@ -519,7 +519,7 @@ export default function Chat() {
       dirty.current = true;
       setChatSavedId(res.source.id);
       showToast({
-        text: 'This chat is in your library',
+        text: 'This chat is in My Data',
         undo: () => {
           setToast(null);
           dirty.current = true;
@@ -528,7 +528,7 @@ export default function Chat() {
         },
       });
     } catch (err) {
-      showToast({ text: err instanceof Error ? err.message : 'Couldn’t add to your library.', error: true });
+      showToast({ text: err instanceof Error ? err.message : 'Couldn’t add to My Data.', error: true });
     } finally {
       setAdding(null);
     }
@@ -543,7 +543,7 @@ export default function Chat() {
     const on = m.feedback === 'up';
     setFeedback(m, on ? undefined : 'up');
     const pair = pairs.find((p) => p.key === m.key);
-    if (!on && pair && !m.savedSourceId && !chatSavedId) showToast({ text: 'Marked as good', action: { label: 'Add to library', run: () => void addPairs([pair]) } });
+    if (!on && pair && !m.savedSourceId && !chatSavedId) showToast({ text: 'Marked as good', action: { label: 'Add to My Data', run: () => void addPairs([pair]) } });
   };
 
   const thumbDown = (m: UiMessage) => {
@@ -715,10 +715,10 @@ export default function Chat() {
     const leftOut = facts.length < (brief?.facts.length ?? 0);
     const again = !!l.timeline?.length;
     const first: Phase = {
-      title: `${notes.length ? `Read ${plural(notes.length, 'note')} in your library` : 'Looked in your library'}${again ? ', with your note' : ''}`,
+      title: `${notes.length ? `Read ${plural(notes.length, 'note')} in My Data` : 'Looked in My Data'}${again ? ', with your note' : ''}`,
       steps: [
         `Worked out what this needs${brief?.needs.length ? `: ${brief.needs.map((n) => n.question.replace(/\?$/, '').toLowerCase()).slice(0, 4).join('; ')}` : ''}`,
-        ...(notes.length ? notes.map((n) => `Read “${n}”`) : ['Found nothing about it in your library']),
+        ...(notes.length ? notes.map((n) => `Read “${n}”`) : ['Found nothing about it in My Data']),
         ...(l.told ?? []).filter((t) => t.question === OWNER_NOTE).map((t) => `Took your note: “${t.text}”`),
         ...(l.told?.some((t) => t.question !== OWNER_NOTE) ? ['Used what you told me'] : []),
         ...(leftOut ? ['Left your private notes out'] : []),
@@ -785,9 +785,9 @@ export default function Chat() {
     if (!client) return;
     try {
       await client.addNote({ title: shortTitle(question), text: told.map((t) => `${t.question} ${t.text}`).join('\n'), kind: 'chat' });
-      showToast({ text: 'Added to your library' });
+      showToast({ text: 'Added to My Data' });
     } catch (err) {
-      showToast({ text: err instanceof Error ? err.message : 'Couldn’t add to your library.', error: true });
+      showToast({ text: err instanceof Error ? err.message : 'Couldn’t add to My Data.', error: true });
     }
   };
 
@@ -851,7 +851,7 @@ export default function Chat() {
       const timeline = to.kind === 'ai' ? [...(l.timeline ?? []), { kind: 'steps' as const, phase: second }] : undefined;
       finishLook(l.key, { text: r.text, sources: r.sources, web: { ...web, tried: [to.id], ...(r.lead ? { lead: r.lead } : {}), ...(r.raw ? { raw: r.raw } : {}), ...(r.names?.length ? { names: r.names } : {}), ...(to.kind === 'ai' ? { cost: r.cost } : {}), ...(timeline ? { timeline } : {}) } });
       const told = l.told?.filter((t) => t.question !== OWNER_NOTE);
-      if (told?.length) showToast({ text: 'Bevel can remember what you told it', action: { label: 'Add to library', run: () => void keepTold(l.question, told) } });
+      if (told?.length) showToast({ text: 'Bevel can remember what you told it', action: { label: 'Add to My Data', run: () => void keepTold(l.question, told) } });
     } catch (err) {
       if (run !== lookRun.current) return;
       if (err instanceof BevelError && err.code === 'not_found') {
@@ -879,7 +879,7 @@ export default function Chat() {
   };
 
   const removeChat = async () => {
-    if (!(await confirm('Delete this chat?', 'It will be deleted from this phone. Anything you added to your library stays there.', 'Delete'))) return;
+    if (!(await confirm('Delete this chat?', 'It will be deleted from this phone. Anything you added to My Data stays there.', 'Delete'))) return;
     handle.current?.cancel();
     dirty.current = false;
     await deleteConversation(conversationId);
@@ -925,7 +925,7 @@ export default function Chat() {
       ...(noteId
         ? [{ label: 'Open in library', onPress: () => router.push({ pathname: '/library/[id]', params: { id: noteId } }) }]
         : pair && savable(pair.answer) && !adding
-          ? [{ label: 'Add to library', onPress: () => void addPairs([pair]) }]
+          ? [{ label: 'Add to My Data', onPress: () => void addPairs([pair]) }]
           : []),
       ...(pair && !pair.answer.streaming && idle
         ? [
@@ -961,7 +961,7 @@ export default function Chat() {
   const newest = messages[messages.length - 1];
   /** Looking further: not for something an AI service made already. */
   const furtherFor = (m: UiMessage) => (m.task && m.web ? undefined : { label: m.task ? 'Improve with Advanced AI' : 'Look further', run: busy || looking ? undefined : () => void lookFurther(m) });
-  const libraryLine = status.status === 'all' ? '✓ All in your library' : status.status === 'some' ? `${status.saved} of ${status.answered} in your library` : null;
+  const libraryLine = status.status === 'all' ? '✓ All in My Data' : status.status === 'some' ? `${status.saved} of ${status.answered} in My Data` : null;
 
   return (
     <KeyboardAvoidingView style={styles.fill} behavior={keyboardBehavior}>
@@ -985,7 +985,7 @@ export default function Chat() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`${title || 'This chat'}, chat options${libraryLine ? `, ${libraryLine}` : ''}`}
-                accessibilityHint="Add this chat to your library, or delete it"
+                accessibilityHint="Add this chat to My Data, or delete it"
                 onPress={() => setMenuOpen(true)}
                 hitSlop={8}
                 style={({ pressed }) => [styles.titleButton, pressed && { opacity: 0.7 }]}
@@ -1030,7 +1030,7 @@ export default function Chat() {
           <View style={styles.empty}>
             <BevelMark size={28} color={colors.textMuted} />
             <Text style={[type.small, { textAlign: 'center' }]}>{intro}</Text>
-            <Text style={[type.small, { textAlign: 'center', color: colors.textMuted }]}>Long-press a question or answer to copy it, edit it or add it to your library.</Text>
+            <Text style={[type.small, { textAlign: 'center', color: colors.textMuted }]}>Long-press a question or answer to copy it, edit it or add it to My Data.</Text>
           </View>
         ) : null}
         {messages.map((m) => {
@@ -1078,12 +1078,12 @@ export default function Chat() {
         onClose={() => setMenuOpen(false)}
         options={[
           chatSavedId
-            ? { label: 'Open the note in your library', detail: 'This chat is already in your library', onPress: () => void saveChat() }
-            : { label: 'Add this chat to library', detail: 'Your Bevel writes one note from the whole chat', onPress: () => void saveChat() },
+            ? { label: 'Open the note in My Data', detail: 'This chat is already in My Data', onPress: () => void saveChat() }
+            : { label: 'Add this chat to My Data', detail: 'Your Bevel writes one note from the whole chat', onPress: () => void saveChat() },
           { label: 'Select questions and answers', onPress: () => pairs[0] && setSelected(new Set([pairs[pairs.length - 1].key])) },
           status.status === 'none' && !chatSavedId
             ? { label: 'Delete this chat', destructive: true, onPress: () => void removeChat() }
-            : { label: 'Can’t delete this chat', detail: 'Part of it is in your library. Remove that first.', onPress: () => {} },
+            : { label: 'Can’t delete this chat', detail: 'Part of it is in My Data. Remove that first.', onPress: () => {} },
         ]}
       />
 
@@ -1124,7 +1124,7 @@ export default function Chat() {
         options={[
           ...[...new Map((fixing ? citedSources(fixing) : []).map((x) => [x.sourceId ?? x.file, x])).values()].slice(0, 5).map((x) => ({
             label: x.title,
-            detail: x.sourceId ? 'Open it in your library' : x.file,
+            detail: x.sourceId ? 'Open it in My Data' : x.file,
             onPress: () => (x.sourceId ? router.push({ pathname: '/library/[id]', params: { id: x.sourceId } }) : router.push('/library')),
           })),
           { label: 'Write the right answer as a note', onPress: () => router.push({ pathname: '/library/[id]', params: { id: 'new' } }) },
@@ -1134,7 +1134,7 @@ export default function Chat() {
       {selecting ? (
         <View style={[styles.actionBar, { paddingBottom: Math.max(insets.bottom, 16) }]}>
           <Button
-            label={allChosenSaved ? 'Already in your library' : 'Add to library'}
+            label={allChosenSaved ? 'Already in My Data' : 'Add to My Data'}
             style={{ flex: 1 }}
             disabled={!chosenSavable.length || allChosenSaved}
             onPress={addSelected}
@@ -1168,7 +1168,7 @@ export default function Chat() {
           {adding ? (
             <View style={styles.banner} accessibilityLiveRegion="polite">
               <ActivityIndicator size="small" color={colors.accentText} />
-              <Text style={styles.bannerText}>{adding.total > 1 ? `Adding ${Math.min(adding.done + 1, adding.total)} of ${adding.total} to your library…` : 'Adding to your library…'}</Text>
+              <Text style={styles.bannerText}>{adding.total > 1 ? `Adding ${Math.min(adding.done + 1, adding.total)} of ${adding.total} to My Data…` : 'Adding to My Data…'}</Text>
             </View>
           ) : toast ? (
             <View style={styles.banner} accessibilityLiveRegion="polite">
@@ -1284,12 +1284,12 @@ function Answer({ m, selected, inLibraryId, onRetry, actions, look }: { m: UiMes
       {inLibraryId ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="In your library. Opens the note"
+          accessibilityLabel="In My Data. Opens the note"
           onPress={() => router.push({ pathname: '/library/[id]', params: { id: inLibraryId } })}
           hitSlop={8}
           style={({ pressed }) => [styles.inLibrary, pressed && { opacity: 0.7 }]}
         >
-          <Text style={styles.inLibraryText}>✓ In library</Text>
+          <Text style={styles.inLibraryText}>✓ In My Data</Text>
         </Pressable>
       ) : null}
       {m.error ? (
@@ -1304,7 +1304,7 @@ function Answer({ m, selected, inLibraryId, onRetry, actions, look }: { m: UiMes
           <View style={styles.sourceHead}>
             <LibraryIcon size={14} color={colors.textSecondary} />
             <Text style={styles.sourceHeadText} accessibilityRole="header">
-              From your library
+              From My Data
             </Text>
           </View>
           {fromLibrary.map((s) => (
@@ -1324,7 +1324,7 @@ function Answer({ m, selected, inLibraryId, onRetry, actions, look }: { m: UiMes
               {open === s.n ? <Text style={styles.snippet}>{s.snippet}</Text> : null}
               {open === s.n && s.sourceId ? (
                 <Text style={styles.link} accessibilityRole="link" onPress={() => router.push({ pathname: '/library/[id]', params: { id: s.sourceId as string } })}>
-                  Open in your library
+                  Open in My Data
                 </Text>
               ) : null}
             </Pressable>

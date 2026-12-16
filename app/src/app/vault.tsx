@@ -107,7 +107,7 @@ export default function VaultScreen() {
     />
   );
 
-  const title = mode === 'recover' ? 'Unlock your Bevel' : mode === 'restore' ? 'Restore a backup' : 'Protect your library';
+  const title = mode === 'recover' ? 'Unlock your Bevel' : mode === 'restore' ? 'Restore a backup' : 'Protect My Data';
 
   return (
     <KeyboardAvoidingView style={styles.fill} behavior={keyboardBehavior}>
@@ -142,7 +142,7 @@ export default function VaultScreen() {
         {mode === 'setup' && recoveryKey ? (
           <>
             <Text style={type.heading}>Your recovery key</Text>
-            <Text style={type.small}>Write it down or save it in a password manager. It’s shown only now. Without it and without this phone, your library can’t be opened by anyone, including us.</Text>
+            <Text style={type.small}>Write it down or save it in a password manager. It’s shown only now. Without it and without this phone, My Data can’t be opened by anyone, including us.</Text>
             <View style={styles.keyBox}>
               <Text style={styles.key} selectable accessibilityLabel={`Recovery key: ${recoveryKey.split('').join(' ')}`}>
                 {recoveryKey.replace(/-/g, ' ')}
@@ -168,7 +168,7 @@ export default function VaultScreen() {
 
         {mode === 'restore' ? (
           <>
-            <Text style={type.body}>Put a backup onto this Bevel. Its library must be new. You’ll need the recovery key of the Bevel the backup came from.</Text>
+            <Text style={type.body}>Put a backup onto this Bevel. It must have no notes or files yet. You’ll need the recovery key of the Bevel the backup came from.</Text>
             {backup ? (
               <Card style={{ gap: 4 }}>
                 <Text style={styles.fileName}>{backup.name}</Text>

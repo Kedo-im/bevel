@@ -99,7 +99,7 @@ export default function Research() {
 
         {step === 'topic' ? (
           <>
-            <Text style={type.body}>Bevel searches the web, reads the best pages, and keeps the ones you choose in your library, with their sources.</Text>
+            <Text style={type.body}>Bevel searches the web, reads the best pages, and keeps the ones you choose in My Data, with their sources.</Text>
             <TextInput
               value={topic}
               onChangeText={setTopic}
@@ -132,7 +132,7 @@ export default function Research() {
               ))}
             </Card>
             <Notice>
-              These searches go to {plan.provider.name} ({plan.provider.sendsTo}), and Bevel reads the pages it finds. Nothing from your library or your chats is sent.
+              These searches go to {plan.provider.name} ({plan.provider.sendsTo}), and Bevel reads the pages it finds. Nothing from My Data or your chats is sent.
             </Notice>
             <Button label={`Search ${plan.provider.name}`} onPress={() => void search()} />
             <Button label="Change the topic" variant="ghost" onPress={() => setStep('topic')} />
@@ -152,7 +152,7 @@ export default function Research() {
               <Notice>No readable pages came back. Try other searches.</Notice>
             ) : (
               <>
-                <Text style={type.small}>Keep the pages that are useful. They become a topic in your library, and Bevel answers from them with their sources.</Text>
+                <Text style={type.small}>Keep the pages that are useful. They become a topic in My Data, and Bevel answers from them with their sources.</Text>
                 <Card style={styles.list}>
                   {findings.pages.map((p, i) => {
                     const on = keep.has(p.id);
@@ -187,7 +187,7 @@ export default function Research() {
                   <View style={[styles.box, report && styles.boxOn]}>{report ? <Text style={styles.tick}>✓</Text> : null}</View>
                   <Text style={[type.body, { flex: 1 }]}>Also write a short report from these pages</Text>
                 </Pressable>
-                <Button label={`Add ${plural(keep.size, 'page')} to library`} disabled={!keep.size} onPress={() => void save()} />
+                <Button label={`Add ${plural(keep.size, 'page')} to My Data`} disabled={!keep.size} onPress={() => void save()} />
               </>
             )}
             {findings.problems.length ? <Text style={[type.small, { color: colors.textMuted }]}>{plural(findings.problems.length, 'search or page')} couldn’t be read.</Text> : null}
@@ -197,12 +197,12 @@ export default function Research() {
 
         {step === 'done' && result ? (
           <>
-            <Text style={type.heading}>Added to your library</Text>
+            <Text style={type.heading}>Added to My Data</Text>
             <Text style={type.body}>
               {plural(result.pages, 'page')} in “{result.collection.name}”{result.report ? ', with a report' : ''}. Bevel now answers from them and cites them.
             </Text>
             {result.report ? <Text style={type.small}>The report is written by your Bevel from those pages. Open it to check it; you can edit it like a note.</Text> : null}
-            <Button label="Open your library" onPress={() => router.replace('/library')} />
+            <Button label="Open My Data" onPress={() => router.replace('/library')} />
           </>
         ) : null}
       </ScrollView>

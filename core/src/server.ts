@@ -14,6 +14,7 @@ import {
   type LookupRunRequest,
   type NoteInput,
   type SourceChange,
+  type SuggestionDismiss,
   type PairFinishRequest,
   type PairStartRequest,
   type ResearchSaveRequest,
@@ -175,6 +176,17 @@ export async function createServer(core: BevelCore): Promise<FastifyInstance> {
   app.delete<{ Params: { id: string } }>('/v1/library/sources/:id', async (req, reply) => {
     phoneOf(req);
     core.removeSource(req.params.id);
+    return reply.code(204).send();
+  });
+
+  app.get('/v1/library/suggestions', async (req) => {
+    phoneOf(req);
+    return core.categorySuggestions();
+  });
+
+  app.post('/v1/library/suggestions/dismiss', async (req, reply) => {
+    phoneOf(req);
+    core.dismissSuggestions((req.body ?? {}) as Partial<SuggestionDismiss>);
     return reply.code(204).send();
   });
 

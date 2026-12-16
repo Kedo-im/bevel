@@ -46,6 +46,8 @@ import {
   type LibrarySource,
   type DataCategory,
   type SourceChange,
+  type CategorySuggestions,
+  type SuggestionDismiss,
   type LibrarySourceDetail,
   type NoteDraft,
   type NoteDraftRequest,
@@ -71,6 +73,7 @@ import {
 } from '../../shared/protocol.ts';
 import { DATA_CATEGORIES, DEFAULT_CATEGORY } from '../../shared/protocol.ts';
 import { canHold, isCategory } from './knowledge/categories.ts';
+import { suggestCategory } from './knowledge/sort.ts';
 import { PERSONAL_DEFAULT, answerQuestion, snippet, type Turn } from './assistant.ts';
 import type { CoreConfig } from './config.ts';
 import { chunkDoc, type Chunk } from './knowledge/chunk.ts';
@@ -1172,6 +1175,36 @@ export class BevelCore {
     if (input.category === undefined) throw new CoreError('bad_request', 'Say which category to move it to.');
     this.library.setCategory(row.id, checkCategory(input.category));
     return toLibrarySource(this.sourceRow(id));
+  }
+
+  /** "Sort your data": owner's sources still in Knowledge that seem to belong elsewhere. */
+  categorySuggestions(): CategorySuggestions {
+    const dismissed = new Set(this.dismissedSuggestions());
+    const suggestions: CategorySuggestions['suggestions'] = [];
+    for (const r of this.library.listSources()) {
+      if (r.category !== DEFAULT_CATEGORY || r.kind === 'pack' || r.kind === 'web' || dismissed.has(r.id)) continue;
+      const s = suggestCategory(r.title, this.library.sourceText(r.id));
+      if (s) suggestions.push({ sourceId: String(r.id), title: r.title, category: s.category, words: s.words });
+    }
+    return { suggestions };
+  }
+
+  /** "Keep in Knowledge": those sources aren't suggested again. */
+  dismissSuggestions(input: Partial<SuggestionDismiss>): void {
+    const ids = Array.isArray(input.sourceIds) ? input.sourceIds.filter((v): v is string => typeof v === 'string') : null;
+    if (!ids?.length || ids.length > 1000) throw new CoreError('bad_request', 'Say which suggestions to dismiss.');
+    const all = new Set([...this.dismissedSuggestions(), ...ids.map((id) => this.sourceRow(id).id)]);
+    // Ids of sources since deleted are dropped, so the list doesn't grow for ever.
+    this.library.setMeta('sort.dismissed', JSON.stringify([...all].filter((n) => this.library.source(n))));
+  }
+
+  private dismissedSuggestions(): number[] {
+    try {
+      const v = JSON.parse(this.library.getMeta('sort.dismissed') ?? '[]') as unknown;
+      return Array.isArray(v) ? v.filter((n): n is number => Number.isSafeInteger(n)) : [];
+    } catch {
+      return [];
+    }
   }
 
   removeSource(id: string): void {

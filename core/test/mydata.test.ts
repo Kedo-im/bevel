@@ -155,3 +155,36 @@ describe('A library from before categories', () => {
     assert.ok(lost);
   });
 });
+
+describe('Sort your data', () => {
+  let t: TestCore;
+  let client: BevelClient;
+  before(async () => {
+    t = await startCore({ pack: null });
+    const { code } = t.core.openPairing();
+    const { saved } = await pairWithDevice({ host: '127.0.0.1', port: t.core.listenPort, code, name: '', id: '' }, 'Sort test', 'install_mydata_sort_0001');
+    client = BevelClient.forDevice(saved);
+  });
+  after(() => t.close());
+
+  test('suggests a category for notes in Knowledge, moving or keeping each one ends its suggestion', async () => {
+    const health = await client.addNote({ text: 'Health notes\n\nAllergic to penicillin. My doctor is Dr Imani Osei.' });
+    const money = await client.addFile('budget.md', b64('# Budget\n\nSavings of £8,000; the mortgage is £950 a month.'));
+    await client.addNote({ text: 'Pricing with a subscription\n\nHardware plus a subscription works when the service is real.' });
+    await client.addNote({ text: 'Allergy\n\nPollen allergy, worst in May; antihistamine medication helps.', category: 'health' });
+
+    const { suggestions } = await client.categorySuggestions();
+    assert.deepEqual(
+      suggestions.map((s) => [s.title, s.category]).sort(),
+      [['Budget', 'money'], ['Health notes', 'health']],
+      'one word isn’t enough, and sources already sorted aren’t suggested',
+    );
+    assert.ok(suggestions.find((s) => s.category === 'health')?.words.includes('doctor'));
+
+    await client.moveSource(health.source.id, 'health');
+    await client.dismissSuggestions([money.source.id]);
+    assert.deepEqual((await client.categorySuggestions()).suggestions, []);
+    assert.equal((await client.librarySource(money.source.id)).category, 'knowledge', 'dismissing keeps it where it is');
+    await assert.rejects(client.dismissSuggestions([]), refused);
+  });
+});

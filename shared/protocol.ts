@@ -129,6 +129,27 @@ export interface LibraryList {
   categories: { id: DataCategory; sources: number }[];
 }
 
+/**
+ * GET /v1/library/suggestions: sources in Knowledge that seem to belong elsewhere ("Sort your
+ * data"), by fixed words. Packs and learned web pages are left out, and so is anything dismissed.
+ */
+export interface CategorySuggestions {
+  suggestions: CategorySuggestion[];
+}
+
+export interface CategorySuggestion {
+  sourceId: string;
+  title: string;
+  category: DataCategory;
+  /** The words that suggested it, such as ["allergy", "doctor"]. */
+  words: string[];
+}
+
+/** POST /v1/library/suggestions/dismiss: "Keep in Knowledge". Not suggested again. */
+export interface SuggestionDismiss {
+  sourceIds: string[];
+}
+
 /** PATCH /v1/library/sources/:id: moves a source to another category. */
 export interface SourceChange {
   category: DataCategory;

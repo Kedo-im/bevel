@@ -1,6 +1,6 @@
 # Find my Bevel (design, for review)
 
-Status: proposal, 16 Dec 2026, from the founder: a Bevel holds its owner's identity, money, health and passwords, so losing it matters. The owner must be able to find it, even when it's switched off, and a lost Bevel must be useless to whoever has it.
+Status: decided 16 Dec 2026 (the founder took the recommendations below), from the founder: a Bevel holds its owner's identity, money, health and passwords, so losing it matters. The owner must be able to find it, even when it's switched off, and a lost Bevel must be useless to whoever has it.
 
 Two jobs, both needed: **finding it**, and **making sure a lost one gives nothing away**.
 
@@ -52,7 +52,7 @@ The website promises that sliding the lock cuts Wi-Fi and Bluetooth in hardware,
 1. **The slider cuts the find signal too.** The promise stays absolute, but a Bevel lost while locked can only be found by its last-seen location.
 2. **The find signal keeps going while locked,** on its own chip, sending only the changing encrypted id: no data, nothing received. The promise becomes "no data leaves while locked".
 
-**Recommended: 2**, explained plainly on the website and in the app, with a setting to turn finding off for owners who want the stricter promise. **Decision needed.**
+**Decided: 2**, explained plainly on the website and in the app, with a setting to turn finding off for owners who want the stricter promise.
 
 ## Build order
 
@@ -62,9 +62,9 @@ The website promises that sliding the lock cuts Wi-Fi and Bluetooth in hardware,
 4. **Nearby** with Bluetooth (roadmap step 4).
 5. **Find My and Find Hub** certification with Apple and Google.
 
-## Decisions needed
+## Decisions (16 Dec 2026)
 
-1. Apple Find My, Google Find Hub, or both.
-2. A buzzer or speaker in the hardware.
-3. The lock slider and the find signal (above).
-4. Erase after too many wrong recovery keys: on by default, or the owner's choice.
+1. **Both** Apple Find My and Google Find Hub, so every owner is covered whatever phone they use. Ask the manufacturer for a chip that supports both.
+2. **A buzzer** in the hardware.
+3. **The find signal keeps going while locked** (choice 2 above), with a setting to turn it off. The website's wording becomes "no data leaves while locked".
+4. **Erase after too many wrong recovery keys is the owner's choice, off by default.** A 160-bit recovery key can't be guessed, so erasing by default would mostly risk the owner's own data.

@@ -18,7 +18,7 @@ export interface LocalMessage {
   createdAt: string;
   stopped: boolean;
   error: string | null;
-  /** The library source this answer was saved as ("Add to library"). */
+  /** The library source this answer was saved as ("Add to My Data"). */
   savedSourceId?: string;
   /** What the owner thought of it. Stays on this phone. */
   feedback?: Feedback;
