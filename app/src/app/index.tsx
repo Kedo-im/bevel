@@ -1,6 +1,6 @@
 import { Redirect, router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { dismissOnScroll, keyboardBehavior, useKeyboardVisible } from '../ui/keyboard';
 import { canDelete, deleteConversation, listConversations, onConversationsChanged, type LocalSummary } from '../state/conversations';
@@ -122,7 +122,8 @@ export default function Home() {
                 {finding ? 'Searching this Wi-Fi. This can take about 20 seconds.' : retrying ? `Trying ${saved.host}:${saved.port}…` : lastTry ? `Still no answer from ${saved.host}:${saved.port} (tried at ${lastTry}).` : `Looking at ${saved.host}:${saved.port}`}
               </Text>
               <Button label={finding ? 'Searching…' : retrying ? 'Trying…' : 'Try again'} variant="secondary" loading={retrying || finding} onPress={() => void tryAgain()} />
-              <Button label="Scan to reconnect" variant="ghost" onPress={() => router.push('/reconnect')} />
+              {/* A computer types the new address instead (Change address). */}
+              {Platform.OS === 'web' ? null : <Button label="Scan to reconnect" variant="ghost" onPress={() => router.push('/reconnect')} />}
               <Button label="Change address" variant="ghost" onPress={() => router.push({ pathname: '/device', params: { edit: '1' } })} />
             </View>
           ) : null}

@@ -24,7 +24,9 @@ export default function Pair() {
   const params = useLocalSearchParams<{ h?: string; p?: string; c?: string; n?: string; id?: string }>();
   const { setPaired, forgotten } = useDevice();
   const insets = useSafeAreaInsets();
-  const [mode, setMode] = useState<Mode>('choose');
+  // A computer has no camera to hold up to a code, so it goes straight to typing it.
+  const computer = Platform.OS === 'web';
+  const [mode, setMode] = useState<Mode>(computer ? 'manual' : 'choose');
   const [host, setHost] = useState('');
   const [port, setPort] = useState(String(DEFAULT_PORT));
   const [code, setCode] = useState('');
@@ -37,7 +39,7 @@ export default function Pair() {
     setError(null);
     setBusy(`Pairing with ${t.name || 'your Bevel'}…`);
     try {
-      const phoneName = Device.deviceName ?? Device.modelName ?? (Platform.OS === 'web' ? 'Web preview' : 'Phone');
+      const phoneName = Device.deviceName ?? Device.modelName ?? (computer ? 'Computer' : 'Phone');
       const { saved, response } = await pairWithDevice(t, phoneName, await installId());
       await setPaired(saved, response.device);
       router.replace('/');
@@ -90,7 +92,7 @@ export default function Pair() {
           </Text>
         </View>
 
-        {forgotten ? <Notice>Your Bevel no longer recognizes this phone. Pair it again.</Notice> : null}
+        {forgotten ? <Notice>Your Bevel no longer recognizes this {computer ? 'computer' : 'phone'}. Pair it again.</Notice> : null}
         {error ? <Notice tone="error">{error}</Notice> : null}
 
         {busy ? (
@@ -129,12 +131,18 @@ export default function Pair() {
             <Field label="Port" value={port} onChange={setPort} placeholder={String(DEFAULT_PORT)} keyboardType="number-pad" />
             <Field label="Pairing code" value={code} onChange={setCode} placeholder="123 456" keyboardType="number-pad" maxLength={7} returnKeyType="done" onSubmit={() => manualReady && void pair({ host: host.trim(), port: portNumber, code: cleanCode })} />
             <Button label="Pair" disabled={!manualReady} onPress={() => void pair({ host: host.trim(), port: portNumber, code: cleanCode })} />
-            <Button label="Back" variant="ghost" onPress={() => setMode('choose')} />
+            {computer ? (
+              <Text style={[type.small, styles.centerText]}>Press P in the Bevel Core window to see the address and code. If Bevel Core runs on this computer, the address is 127.0.0.1.</Text>
+            ) : (
+              <Button label="Back" variant="ghost" onPress={() => setMode('choose')} />
+            )}
           </View>
         )}
 
         <Text style={[type.small, styles.centerText, { color: colors.textMuted }]}>
-          Keep your phone on the same Wi-Fi as the test computer. USB-C and Bluetooth arrive with the Bevel device.
+          {computer
+            ? 'Keep this computer on the same Wi-Fi as your Bevel. Pairing by USB-C cable arrives with the Bevel device.'
+            : 'Keep your phone on the same Wi-Fi as the test computer. USB-C and Bluetooth arrive with the Bevel device.'}
         </Text>
       </ScrollView>
     </KeyboardAvoidingView>
